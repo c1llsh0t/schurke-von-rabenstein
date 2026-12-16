@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Der Schurke von Burg Rabenstein</title>
+<meta name="claude:search" content="Ein 3D-Pixel-Schleichspiel in Ego-Perspektive: Als Berater Graf Rabenschwarz bewegst du dich frei durch eine nächtliche Burg, doch heimlich bist du der Schurke. Verkleide dich, vergifte das Essen des Königs, entführe die Prinzessin, lege TNT und sprenge die Burg. Detaillierte 16-Bit-Pixelart, Stealth ähnlich wie Hitman.">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0812;--ink:#f3ead6;--red:#e0322b;--gold:#f2b632;--panel:rgba(11,8,18,.8);--line:#3d2f57}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 "Pixelify Sans",ui-monospace,monospace;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#game{position:fixed;inset:0}
+#game canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
+#vig.danger{box-shadow:inset 0 0 120px rgba(224,50,43,.7)}
+#egoWrap{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#egoHand{position:absolute;right:max(14vw,240px);bottom:-14px;width:min(320px,36vw);height:min(320px,36vw);image-rendering:pixelated;image-rendering:crisp-edges;transform-origin:80% 90%;filter:drop-shadow(0 6px 14px rgba(0,0,0,.65));display:none}
+#egoCarry{position:absolute;left:22vw;bottom:-10px;width:min(240px,30vw);height:auto;image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(0 6px 12px rgba(0,0,0,.65));display:none}
+.hud{position:absolute;background:var(--panel);border:2px solid var(--line);padding:9px 12px;font-size:15px;pointer-events:none}
+#goals{left:12px;top:12px;width:290px}
+#goals h3,#inv h3{margin:0 0 5px;font-size:15px;color:var(--gold)}
+#goals ul{list-style:none;margin:0;padding:0}
+#goals li{padding:2px 0 2px 22px;position:relative;font-size:14px}
+#goals li::before{content:"";position:absolute;left:0;top:6px;width:12px;height:12px;border:2px solid var(--ink)}
+#goals li.done{color:#8fd16a;text-decoration:line-through}
+#goals li.done::before{background:#8fd16a;border-color:#8fd16a}
+#goals small{display:block;color:#bba9dc;font-size:13px;margin-top:6px}
+#comp{left:50%;top:12px;transform:translateX(-50%);text-align:center;min-width:240px}
+#comp b{color:var(--gold)}
+#arrow{display:inline-block;font-weight:700;color:var(--gold);width:1.2em}
+#sus{left:50%;top:70px;transform:translateX(-50%);width:min(300px,60vw);text-align:center;padding:6px 10px}
+#sus .bar{height:10px;border:2px solid var(--ink);margin-top:4px;background:#1a1426}
+#sus .fill{height:100%;width:0;background:var(--gold)}
+#map{right:12px;top:12px;padding:6px}
+#map canvas{display:block;image-rendering:pixelated;width:192px;height:144px}
+#inv{left:12px;bottom:12px;width:290px}
+#inv div{font-size:14px}
+#cross{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;pointer-events:none}
+#cross::before,#cross::after{content:"";position:absolute;background:#fff;opacity:.8}
+#cross::before{left:6px;top:0;width:2px;height:14px}#cross::after{top:6px;left:0;height:2px;width:14px}
+#prompt{position:absolute;left:50%;top:calc(50% + 26px);transform:translateX(-50%);font-size:18px;text-shadow:0 2px 0 #000,0 0 6px #000;white-space:nowrap;pointer-events:none}
+#prompt b{color:var(--gold)}
+#msg{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);font-size:21px;text-align:center;text-shadow:0 2px 0 #000,0 0 8px #000;width:90vw;pointer-events:none}
+#keys{right:12px;bottom:12px;font-size:13px;color:#cfc3e6;max-width:330px}
+#keys b{color:var(--gold)}
+#lock{position:absolute;left:50%;top:58%;transform:translateX(-50%);font-size:15px;color:#cfc3e6;text-shadow:0 2px 0 #000;display:none;pointer-events:none}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(8,5,14,.8);padding:16px}
+.card{background:#140f20;border:3px solid var(--line);box-shadow:0 0 0 3px #000,0 18px 60px #000;max-width:660px;width:100%;padding:22px 26px;max-height:92vh;overflow:auto}
+.card h1{font-size:clamp(30px,6vw,48px);line-height:1.05;margin:0 0 10px;color:var(--red);text-shadow:3px 3px 0 #000}
+.card h2{font-size:21px;margin:14px 0 6px;color:var(--gold)}
+.card p{margin:6px 0}.card ul{margin:6px 0;padding-left:20px}
+.card .k{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:15px}.card .k b{color:var(--gold)}
+.go{margin-top:16px;background:var(--red);color:#fff;border:3px solid #000;box-shadow:4px 4px 0 #000;padding:12px 22px;font-size:20px;min-height:48px}
+.go:hover{filter:brightness(1.15)}.go:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#over,#win,#pause{display:none}
+#touch{display:none}
+#touch .b{position:absolute;width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.4);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center}
+#joy{position:absolute;left:24px;bottom:120px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.3)}
+#joy i{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.35)}
+@media (max-width:760px){#goals{width:210px}#goals li{font-size:12px}#map,#keys{display:none}#inv{left:auto;right:12px;bottom:auto;top:12px;width:190px}#comp{top:auto;bottom:12px}}
+</style>
+<div id="game">
+  <div id="vig"></div>
+  <div id="egoWrap"><img id="egoCarry" alt=""><img id="egoHand" alt=""></div>
+  <div id="cross"></div><div id="prompt"></div><div id="msg"></div><div id="lock">Klick ins Bild, um die Maus einzufangen</div>
+  <div class="hud" id="goals"><h3>Ziele heute Nacht</h3><ul id="glist"></ul><small id="tip"></small></div>
+  <div class="hud" id="comp"><span id="arrow">↑</span> <b id="ctarget"></b> <span id="cdist"></span></div>
+  <div class="hud" id="sus"><div id="state">Niemand ahnt etwas</div><div class="bar"><div class="fill" id="sfill"></div></div></div>
+  <div class="hud" id="map"><canvas id="mini" width="192" height="144"></canvas></div>
+  <div class="hud" id="inv"><h3>Graf Rabenschwarz</h3><div id="invtxt"></div></div>
+  <div class="hud" id="keys"><b>Maus</b> umschauen · <b>WASD</b> gehen · <b>Shift</b> schleichen · <b>E</b> benutzen · <b>F</b> k.o. schlagen · <b>G</b> tragen/ablegen · <b>M</b> Karte · <b>Esc</b> Pause</div>
+  <div id="touch"><div id="joy"><i></i></div>
+    <div class="b" id="tE" style="right:24px;bottom:170px">E</div><div class="b" id="tF" style="right:100px;bottom:120px">F</div>
+    <div class="b" id="tG" style="right:24px;bottom:94px">G</div><div class="b" id="tS" style="right:100px;bottom:196px;font-size:13px">Leise</div></div>
+  <div class="ov" id="start"><div class="card">
+    <h1>Der Schurke von Burg Rabenstein</h1>
+    <p>Du bist <b>Graf Rabenschwarz</b>, der treue Berater des Königs. Alle in der Burg kennen dich und grüßen freundlich. Niemand ahnt, dass du in Wahrheit der größte Schurke im Land bist – mit einem geheimen Versteck hinter der Bibliothek!</p>
+    <h2>Deine Ziele heute Nacht</h2>
+    <ul><li>Vergifte das Abendessen des Königs.</li><li>Entführe die Prinzessin in dein Versteck.</li><li>Lege 3 TNT und spreng die ganze Burg in die Luft!</li></ul>
+    <h2>So bleibst du unverdächtig</h2>
+    <p>Solange du dich benimmst, lassen dich alle in Ruhe. Aber wenn jemand sieht, wie du jemanden k.o. schlägst, eine Person herumträgst, TNT legst oder Gift ins Essen kippst, schlagen sie Alarm. In Küche und Kaserne darfst du als Graf nicht hinein – außer du bist verkleidet.</p>
+    <h2>Niemand vergisst</h2>
+    <p>Wer dich bei etwas Bösem sieht, merkt sich dein Aussehen. Wer k.o. geschlagen wird, wacht nach etwa einer Minute wieder auf und verrät, wer es war. Zieh die Kleider deiner Opfer an, um unerkannt zu bleiben – und sperr Gefangene in den Kerker deines Verstecks. Dein Versteck öffnest du mit der Fackel neben der Bücherwand.</p>
+    <div class="k"><b>Maus</b><span>umschauen (ins Bild klicken)</span><b>WASD</b><span>gehen</span><b>Shift</b><span>schleichen</span><b>E</b><span>benutzen, nehmen, verkleiden</span><b>F</b><span>k.o. schlagen</span><b>G</b><span>k.o. Person tragen / ablegen</span><b>M</b><span>Karte an/aus</span></div>
+    <button class="go" id="bstart">Spiel starten</button>
+  </div></div>
+  <div class="ov" id="pause"><div class="card"><h1>Pause</h1><p>Graf Rabenschwarz wartet im Schatten…</p><button class="go" id="bresume">Weiterspielen</button></div></div>
+  <div class="ov" id="over"><div class="card"><h1>Erwischt!</h1><p id="overtxt"></p><button class="go" id="bretry">Nochmal versuchen</button></div></div>
+  <div class="ov" id="win"><div class="card"><h1>Die Burg ist gefallen!</h1><p>Mit einem gewaltigen Knall stürzt Burg Rabenstein in sich zusammen. Graf Rabenschwarz lacht finster. Muahaha!</p><div class="k" id="stats"></div><button class="go" id="bagain">Nochmal spielen</button></div></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="assets/assets_fallback.js"></script>
+<script>
+{
+const W = 64, D = 48, $ = id => document.getElementById(id);
+const rnd = (a, b) => a + Math.random() * (b - a);
+let seed = 7; const srnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// ================= Audio =================
+let AC = null;
+function beep(f, t = 0.12, type = 'square', vol = 0.06, slide = 0) {
+  if (!AC) return; const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.value = f; if (slide) o.frequency.linearRampToValueAtTime(Math.max(20, f + slide), AC.currentTime + t);
+  g.gain.value = vol; g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + t); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + t);
+}
+function noiseHit(vol = 0.5, dur = 0.9, freq = 600) {
+  if (!AC) return; const len = AC.sampleRate * dur, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+  const s = AC.createBufferSource(), g = AC.createGain(), f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = freq;
+  s.buffer = buf; g.gain.value = vol; s.connect(f); f.connect(g); g.connect(AC.destination); s.start();
+}
+let stepT = 0;
+
+// ================= 16-Bit Pixelart PNG Assets =================
+const USE_FALLBACK = location.protocol === 'file:' && window.ASSET_DATA;
+function assetUrl(file) { return USE_FALLBACK && window.ASSET_DATA[file] ? window.ASSET_DATA[file] : 'assets/' + file; }
+const loader = new THREE.TextureLoader();
+const texCache = {};
+function loadTex(file, repeat = true) {
+  if (texCache[file]) return texCache[file];
+  const t = loader.load(assetUrl(file));
+  t.magFilter = THREE.NearestFilter;
+  t.minFilter = THREE.NearestFilter;
+  t.generateMipmaps = false;
+  if (repeat) { t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; }
+  texCache[file] = t;
+  return t;
+}
+
+const T = {
+  wall: loadTex('burgmauer.png'),
+  wallMoss: loadTex('rissige_mauer_moos.png'),
+  tower: loadTex('turmstein.png'),
+  pwall: loadTex('helle_palastwand.png'),
+  dark: loadTex('versteck_mauer.png'),
+  grassTop: loadTex('gras.png'),
+  grassSide: loadTex('gras_seite.png'),
+  dirt: loadTex('erde.png'),
+  flowers: loadTex('blumenwiese.png'),
+  path: loadTex('kiesweg.png'),
+  cobble: loadTex('kopfsteinpflaster.png'),
+  wood: loadTex('holzboden.png'),
+  beam: loadTex('holzdecke_balken.png'),
+  ceil: loadTex('holzdecke_balken.png'),
+  stoneFloor: loadTex('thronsaal_steinboden.png'),
+  carpet: loadTex('roter_teppich.png'),
+  tile: loadTex('kuechenfliesen.png'),
+  obsidian: loadTex('versteck_kristalle.png'),
+  lava: loadTex('lava_0.png'),
+  water: loadTex('wasser_0.png'),
+  shelf: loadTex('buecherregal.png'),
+  leaves: loadTex('laub.png'),
+  trunk: loadTex('baumstamm.png'),
+  hay: loadTex('stroh.png'),
+  bars: loadTex('gitter.png'),
+  stove: loadTex('herd.png'),
+  tnt: loadTex('item_tnt.png', false),
+  table: loadTex('tisch_holz.png'),
+  gold: loadTex('gold_block.png'),
+  red: loadTex('wandteppich_rot.png'),
+  bed: loadTex('bett.png'),
+  barrel: loadTex('item_fass.png', false),
+  crate: loadTex('item_kiste.png', false),
+  brew: loadTex('versteck_mauer.png'),
+  lever: loadTex('versteck_mauer.png'),
+  lectern: loadTex('tisch_holz.png'),
+  fence: loadTex('zaun.png'),
+  well: loadTex('burgmauer.png'),
+  banner: loadTex('fahne_rabe.png', false),
+  vbanner: loadTex('schurkenfahne.png', false),
+  map: loadTex('wandkarte.png', false),
+};
+const LAVA_FRAMES = [0, 1, 2, 3].map(i => loadTex(`lava_${i}.png`));
+const WATER_FRAMES = [0, 1, 2, 3].map(i => loadTex(`wasser_${i}.png`));
+const TORCH_FRAMES = [0, 1, 2, 3].map(i => loadTex(`item_fackel_${i}.png`, false));
+const ITEM_T = {
+  thron: loadTex('item_thron.png', false),
+  festtafel: loadTex('item_festtafel.png', false),
+  kerzenleuchter: loadTex('item_kerzenleuchter.png', false),
+  fass: loadTex('item_fass.png', false),
+  kiste: loadTex('item_kiste.png', false),
+  tnt: loadTex('item_tnt.png', false),
+  giftflasche: loadTex('item_giftflasche.png', false),
+  lesepult: loadTex('item_lesepult.png', false),
+  hebel: loadTex('item_hebel.png', false),
+  kessel: loadTex('item_kessel.png', false),
+  ritterruestung: loadTex('item_ritterruestung.png', false),
+};
+
+function lam(t, o = {}) { return new THREE.MeshLambertMaterial(Object.assign({ map: t }, o)); }
+const MAT = {};
+for (const k of ['wall', 'wallMoss', 'tower', 'pwall', 'dark', 'dirt', 'flowers', 'path', 'cobble', 'wood', 'beam', 'stoneFloor', 'carpet', 'tile', 'obsidian', 'water', 'shelf', 'trunk', 'hay', 'table', 'gold', 'red', 'bed', 'brew', 'lever', 'lectern', 'well', 'ceil', 'map']) MAT[k] = lam(T[k]);
+MAT.grass = [lam(T.grassSide), lam(T.grassSide), lam(T.grassTop), lam(T.dirt), lam(T.grassSide), lam(T.grassSide)];
+MAT.lava = lam(T.lava, { emissive: 0xff6010, emissiveMap: T.lava });
+MAT.stove = lam(T.stove, { emissive: 0x803010, emissiveMap: T.stove });
+MAT.leaves = lam(T.leaves, { transparent: true, opacity: 0.96 });
+MAT.bars = lam(T.bars, { transparent: true, alphaTest: 0.5, side: THREE.DoubleSide });
+MAT.fence = lam(T.fence, { transparent: true, alphaTest: 0.5, side: THREE.DoubleSide });
+MAT.banner = lam(T.banner, { side: THREE.DoubleSide });
+MAT.vbanner = lam(T.vbanner, { side: THREE.DoubleSide });
+MAT.barrel = lam(T.table);
+MAT.crate = lam(T.table);
+MAT.tnt = lam(T.tnt, { transparent: true, alphaTest: 0.5 });
+
+// ================= Karte =================
+let grid;
+const C = (x, z) => grid[z * W + x], inside = (x, z) => x >= 0 && z >= 0 && x < W && z < D;
+function floor(x1, z1, x2, z2, f) { for (let z = z1; z <= z2; z++) for (let x = x1; x <= x2; x++) { const c = C(x, z); c.f = f; c.b = null; c.h = 0; } }
+function blk(x, z, b, h) { const c = C(x, z); c.b = b; c.h = h; }
+function fill(x1, z1, x2, z2, b, h) { for (let z = z1; z <= z2; z++) for (let x = x1; x <= x2; x++) blk(x, z, b, h); }
+function outline(x1, z1, x2, z2, b, h) { for (let x = x1; x <= x2; x++) { blk(x, z1, b, h); blk(x, z2, b, h); } for (let z = z1; z <= z2; z++) { blk(x1, z, b, h); blk(x2, z, b, h); } }
+function clear(x1, z1, x2, z2) { for (let z = z1; z <= z2; z++) for (let x = x1; x <= x2; x++) { const c = C(x, z); c.b = null; c.h = 0; } }
+const deco = [], wallDeco = [];
+const SPOTS = [{ x: 29, z: 42, name: 'Tor' }, { x: 28, z: 18, name: 'Thronsaal' }, { x: 59, z: 5, name: 'Ostturm' }];
+const R = (x1, z1, x2, z2) => ({ x1, z1, x2, z2 });
+const LAIR = R(7, 4, 13, 19), CELL = R(11, 16, 13, 19), KITCHEN = R(43, 4, 56, 11), BARRACKS = R(43, 13, 56, 19), THRONE = R(30, 4, 37, 8), INDOOR = R(7, 4, 56, 19);
+const ZONES = [{ r: KITCHEN, ok: ['cook', 'guard', 'maid'], name: 'die Küche' }, { r: BARRACKS, ok: ['guard'], name: 'die Kaserne' }, { r: THRONE, ok: ['cook', 'guard', 'maid'], name: 'den Thronbereich' }];
+function buildMap() {
+  grid = []; deco.length = 0; wallDeco.length = 0; seed = 3;
+  for (let i = 0; i < W * D; i++) grid.push({ f: 'grass', b: null, h: 0 });
+  outline(1, 1, 62, 46, 'wall', 6);
+  for (const [x, z] of [[1, 1], [60, 1], [1, 44], [60, 44], [28, 44], [35, 44]]) fill(x, z, x + 2, z + 2, 'tower', 9);
+  clear(31, 46, 34, 46); floor(31, 44, 34, 47, 'cobble');
+  floor(32, 21, 33, 43, 'path'); floor(8, 24, 56, 24, 'path'); floor(8, 21, 8, 24, 'path'); floor(56, 21, 56, 24, 'path'); floor(50, 21, 51, 24, 'path'); floor(28, 25, 37, 30, 'cobble');
+  floor(7, 4, 56, 19, 'wood');
+  outline(6, 3, 57, 20, 'pwall', 5);
+  floor(LAIR.x1, LAIR.z1, LAIR.x2, LAIR.z2, 'obsidian');
+  fill(14, 4, 14, 19, 'shelf', 4); C(14, 11).secret = C(14, 12).secret = true;
+  fill(7, 4, 7, 19, 'dark', 4); fill(7, 4, 13, 4, 'dark', 4); fill(7, 19, 13, 19, 'dark', 4);
+  floor(27, 4, 41, 19, 'stoneFloor'); floor(33, 6, 34, 20, 'carpet');
+  fill(26, 4, 26, 19, 'pwall', 4); clear(26, 11, 26, 12);
+  fill(42, 4, 42, 19, 'pwall', 4); clear(42, 6, 42, 7); clear(42, 16, 42, 17);
+  floor(43, 4, 56, 11, 'tile'); fill(43, 12, 56, 12, 'pwall', 4); clear(49, 12, 50, 12);
+  clear(33, 20, 34, 20); clear(50, 20, 51, 20);
+  // Bibliothek
+  fill(17, 7, 23, 7, 'shelf', 3); fill(17, 16, 23, 16, 'shelf', 3); fill(17, 10, 17, 13, 'shelf', 3);
+  fill(25, 4, 25, 9, 'shelf', 4); fill(15, 4, 24, 4, 'shelf', 4); fill(15, 19, 25, 19, 'shelf', 4);
+  blk(16, 14, 'lectern', 1); fill(21, 11, 22, 12, 'table', 1); blk(20, 11, 'lectern', 1);
+  // Thronsaal
+  fill(33, 4, 34, 4, 'gold', 3); fill(32, 7, 35, 7, 'table', 1);
+  for (const [x, z] of [[29, 8], [29, 15], [38, 8], [38, 15]]) blk(x, z, 'pwall', 4);
+  fill(27, 4, 27, 5, 'red', 4); fill(40, 4, 41, 4, 'red', 4); fill(28, 10, 28, 10, 'barrel', 1);
+  // Kueche
+  fill(44, 4, 47, 4, 'stove', 1); fill(49, 7, 52, 7, 'table', 1); fill(55, 4, 56, 5, 'barrel', 1); blk(43, 10, 'barrel', 1); fill(53, 10, 56, 11, 'crate', 1);
+  // Kaserne
+  for (const x of [44, 46, 48, 52, 54]) blk(x, 14, 'bed', 1); fill(55, 18, 56, 19, 'crate', 1); blk(44, 19, 'barrel', 1);
+  // Versteck
+  blk(8, 5, 'brew', 1); blk(12, 5, 'tnt', 1); blk(8, 18, 'lever', 1); blk(13, 9, 'lectern', 1); blk(10, 5, 'map', 2);
+  for (const [x, z] of [[8, 12], [9, 12], [8, 13], [9, 13], [10, 13]]) { C(x, z).f = 'lava'; C(x, z).lava = true; }
+  for (let z = CELL.z1; z <= CELL.z2; z++) blk(10, z, 'bars', 3); for (let x = 10; x <= 13; x++) blk(x, 15, 'bars', 3); clear(10, 17, 10, 17);
+  blk(12, 8, 'red', 2);
+  // Hof
+  fill(20, 30, 21, 31, 'well', 1);
+  for (let i = 0; i < 60; i++) { const x = 4 + (srnd() * 16 | 0), z = 33 + (srnd() * 11 | 0); if (!C(x, z).b) C(x, z).f = 'flowers'; }
+  for (const [x, z] of [[6, 34], [7, 34], [12, 38], [13, 38], [18, 42], [5, 41], [24, 22], [25, 22], [40, 22], [41, 22], [4, 26], [4, 27], [59, 30], [59, 31], [44, 40], [26, 35], [27, 35], [58, 8], [58, 9], [3, 12], [3, 13], [22, 44], [42, 44]]) blk(x, z, 'bush', 1);
+  for (const [x, z] of [[9, 37], [16, 40], [10, 28], [54, 28], [24, 40], [45, 30], [5, 21], [59, 41]]) {
+    blk(x, z, 'trunk', 4);
+    for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) for (let y = 3; y <= 6; y++) { const d = Math.abs(dx) + Math.abs(dz) + (y === 6 ? 2 : y === 3 ? 1 : 0); if (d <= 3 && !(dx === 0 && dz === 0 && y < 4)) deco.push([x + dx, y, z + dz, 'leaves']); }
+  }
+  outline(46, 33, 58, 43, 'fence', 1); clear(46, 37, 46, 38);
+  for (const [x, z] of [[50, 35], [51, 35], [55, 40], [56, 40], [56, 39], [51, 36]]) blk(x, z, 'hay', 1);
+  fill(39, 27, 40, 28, 'crate', 1); blk(41, 27, 'barrel', 1); blk(41, 28, 'barrel', 1); fill(13, 23, 14, 23, 'crate', 1);
+  // Zinnen
+  for (let x = 1; x <= 62; x += 2) for (const z of [1, 46]) if (!C(x, z).b || C(x, z).b === 'wall') if (C(x, z).b === 'wall') deco.push([x, 6, z, 'wall']);
+  for (let z = 3; z <= 44; z += 2) for (const x of [1, 62]) if (C(x, z).b === 'wall') deco.push([x, 6, z, 'wall']);
+  for (const t of [[1, 1], [60, 1], [1, 44], [60, 44], [28, 44], [35, 44]]) for (let dx = 0; dx < 3; dx += 2) for (let dz = 0; dz < 3; dz += 2) deco.push([t[0] + dx, 9, t[1] + dz, 'tower']);
+  // Decke innen
+  for (let z = 4; z <= 19; z++) for (let x = 7; x <= 56; x++) deco.push([x, 4, z, LAIR_IN(x, z) ? 'dark' : (x % 4 === 0 ? 'beam' : 'ceil')]);
+  // Banner
+  for (const [x, z, ry] of [[30.5, 21.03, 0], [37.5, 21.03, 0], [27.03, 8.5, Math.PI / 2], [27.03, 16.5, Math.PI / 2], [41.97, 12.5, -Math.PI / 2], [31.5, 4.03, 0], [36.5, 4.03, 0], [29.5, 47.03, 0], [36.5, 47.03, 0]]) wallDeco.push({ x, z, ry, m: 'banner' });
+  for (const [x, z, ry] of [[8.03, 8.5, Math.PI / 2], [8.03, 15.5, Math.PI / 2]]) wallDeco.push({ x, z, ry, m: 'vbanner' });
+}
+const LAIR_IN = (x, z) => x >= LAIR.x1 && x <= LAIR.x2 && z >= LAIR.z1 && z <= LAIR.z2;
+let doorOpen = false, cellClosed = false, wanted = {};
+function solid(x, z) { if (!inside(x, z)) return true; if (x === 10 && z === 17) return cellClosed; const c = C(x, z); if (c.lava) return true; if (c.secret) return !doorOpen; if (c.tntPlaced) return true; return c.h > 0 && c.b !== 'bush'; }
+function blocksSight(x, z) { if (!inside(x, z)) return true; const c = C(x, z); if (c.secret) return !doorOpen; if (c.b === 'bush') return false; return c.h >= 2 && c.b !== 'bars' && c.b !== 'fence'; }
+function los(ax, az, bx, bz) { const dx = bx - ax, dz = bz - az, n = Math.ceil(Math.hypot(dx, dz) / 0.25); for (let i = 1; i < n; i++) if (blocksSight(Math.floor(ax + dx * i / n), Math.floor(az + dz * i / n))) return false; return true; }
+function astar(sx, sz, tx, tz) {
+  sx |= 0; sz |= 0; tx |= 0; tz |= 0;
+  if (solid(tx, tz)) { let best = null, bd = 1e9; for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) if (!solid(tx + dx, tz + dz)) { const d = Math.abs(dx) + Math.abs(dz); if (d < bd) { bd = d; best = [tx + dx, tz + dz]; } } if (!best) return null; [tx, tz] = best; }
+  const key = (x, z) => z * W + x, g = new Float32Array(W * D).fill(1e9), from = new Int32Array(W * D).fill(-1), closed = new Uint8Array(W * D);
+  const open = [key(sx, sz)]; g[open[0]] = 0; let it = 0;
+  while (open.length && it++ < 3000) {
+    let bi = 0, bf = 1e9; for (let i = 0; i < open.length; i++) { const k = open[i], f = g[k] + Math.abs(k % W - tx) + Math.abs((k / W | 0) - tz); if (f < bf) { bf = f; bi = i; } }
+    const k = open.splice(bi, 1)[0], x = k % W, z = k / W | 0;
+    if (x === tx && z === tz) { const p = []; let c = k; while (c !== -1 && c !== key(sx, sz)) { p.unshift([c % W + 0.5, (c / W | 0) + 0.5]); c = from[c]; } return p; }
+    closed[k] = 1;
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, nz = z + dz; if (solid(nx, nz)) continue; const nk = key(nx, nz); if (closed[nk]) continue; const ng = g[k] + 1; if (ng < g[nk]) { if (g[nk] === 1e9) open.push(nk); g[nk] = ng; from[nk] = k; } }
+  }
+  return null;
+}
+
+// ================= Three =================
+const renderer = new THREE.WebGLRenderer({ antialias: false }); renderer.setPixelRatio(1); renderer.autoClear = false;
+$('game').prepend(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b0e24); scene.fog = new THREE.FogExp2(0x0b0e24, 0.032);
+const camera = new THREE.PerspectiveCamera(72, 1, 0.05, 200); camera.rotation.order = 'YXZ';
+let PIX = 2;
+function resize() { PIX = Math.max(1, Math.round(innerWidth / 640)); renderer.setSize(Math.ceil(innerWidth / PIX), Math.ceil(innerHeight / PIX), false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+scene.add(new THREE.HemisphereLight(0x8a9aff, 0x241634, 0.72));
+const moon = new THREE.DirectionalLight(0xc2ceff, 0.48); moon.position.set(-20, 40, 14); scene.add(moon);
+{ const g = new THREE.BufferGeometry(), p = []; for (let i = 0; i < 700; i++) { const a = rnd(0, Math.PI * 2), e = rnd(0.12, 1.4), r = 120; p.push(32 + Math.cos(a) * Math.cos(e) * r, Math.sin(e) * r, 24 + Math.sin(a) * Math.cos(e) * r); } g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, fog: false }))); }
+const moonM = new THREE.Mesh(new THREE.BoxGeometry(6, 6, 1), new THREE.MeshBasicMaterial({ color: 0xf4f0d8, fog: false })); moonM.position.set(-40, 70, -60); moonM.lookAt(32, 0, 24); scene.add(moonM);
+const BOX = new THREE.BoxGeometry(1, 1, 1);
+let world = new THREE.Group(); scene.add(world);
+let inst = [], secretMeshes = [], lights = [], torchSprites = [], lairPoisonSprite = null, lairTntSprite = null, secretTorch = null, cellDoor = null;
+
+function itemSprite(key, x, y, z, scale = 1.0, unlit = false) {
+  const mat = new THREE.SpriteMaterial({ map: ITEM_T[key], transparent: true, alphaTest: 0.35, fog: true });
+  const sp = new THREE.Sprite(mat);
+  sp.position.set(x, y, z);
+  sp.scale.set(scale, scale, 1);
+  world.add(sp);
+  return sp;
+}
+
+function torch(x, z, y = 2.4, color = 0xffa040, dist = 10, wall = true) {
+  const l = new THREE.PointLight(color, 1.45, dist, 2); l.position.set(x, y, z); scene.add(l); lights.push(l);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: TORCH_FRAMES[0], transparent: true, alphaTest: 0.3, fog: true }));
+  sp.position.set(x, y - 0.12, z);
+  sp.scale.set(0.75, 0.75, 1);
+  world.add(sp);
+  torchSprites.push(sp);
+}
+
+// Block types rendered as dedicated 16-bit item sprites (instead of ugly solid cubes)
+const SPRITE_BLOCKS = { barrel: 'fass', crate: 'kiste', lectern: 'lesepult', lever: 'hebel', tnt: 'tnt' };
+
+function buildWorld() {
+  scene.remove(world); world = new THREE.Group(); scene.add(world); inst = []; secretMeshes = [];
+  for (const l of lights) scene.remove(l); lights = []; torchSprites = [];
+  lairPoisonSprite = null; lairTntSprite = null;
+  const byMat = {}, push = (m, x, y, z, fly) => (byMat[m] = byMat[m] || []).push([x, y, z, fly]);
+  const FLY = ['wall', 'wallMoss', 'tower', 'pwall', 'shelf', 'red', 'gold', 'ceil', 'beam', 'leaves', 'trunk', 'table'];
+  for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) {
+    const c = C(x, z); push(c.f === 'flowers' ? 'flowers' : c.f, x + .5, -.5, z + .5, false);
+    if (c.secret || !c.b) continue;
+    if (SPRITE_BLOCKS[c.b]) {
+      const sp = itemSprite(SPRITE_BLOCKS[c.b], x + .5, 0.56, z + .5, 1.15);
+      if (c.b === 'tnt' && x === 12 && z === 5) lairTntSprite = sp;
+      continue;
+    }
+    if (c.b === 'brew') {
+      push('dark', x + .5, 0.5, z + .5, false);
+      lairPoisonSprite = itemSprite('giftflasche', x + .5, 1.42, z + .5, 0.85);
+      continue;
+    }
+    for (let y = 0; y < c.h; y++) {
+      let m = c.b === 'bush' ? 'leaves' : c.b;
+      // Mix cracked mossy castle stones deterministically across outer castle walls
+      if (m === 'wall' && ((x * 37 + z * 17 + y * 53) & 7) < 3) m = 'wallMoss';
+      push(m, x + .5, y + .5, z + .5, FLY.includes(m));
+    }
+  }
+  for (const [x, y, z, m] of deco) {
+    let matName = m;
+    if (matName === 'wall' && ((x * 37 + z * 17 + y * 53) & 7) < 3) matName = 'wallMoss';
+    push(matName, x + .5, y + .5, z + .5, true);
+  }
+  const M4 = new THREE.Matrix4();
+  for (const m in byMat) {
+    const list = byMat[m], mat = MAT[m === 'flowers' ? 'flowers' : m] || MAT.wall, mesh = new THREE.InstancedMesh(BOX, mat, list.length);
+    list.forEach((p, i) => { M4.makeTranslation(p[0], p[1], p[2]); mesh.setMatrixAt(i, M4); if (p[3]) inst.push({ mesh, i, pos: new THREE.Vector3(p[0], p[1], p[2]), rot: new THREE.Euler() }); });
+    mesh.instanceMatrix.needsUpdate = true; world.add(mesh);
+  }
+  for (const [x, z] of [[14, 11], [14, 12]]) for (let y = 0; y < 4; y++) { const m = new THREE.Mesh(BOX, MAT.shelf); m.position.set(x + .5, y + .5, z + .5); m.userData.y = y + .5; world.add(m); secretMeshes.push(m); }
+  for (const b of wallDeco) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 2.0), MAT[b.m]);
+    m.position.set(b.x, 2.4, b.z); m.rotation.y = b.ry; world.add(m);
+  }
+  // Courtyard well animated water surface!
+  const wellWater = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.6), MAT.water);
+  wellWater.rotation.x = -Math.PI / 2; wellWater.position.set(21.0, 1.02, 31.0); world.add(wellWater);
+
+  // Decorative Teil 4 16-bit props enhancing key castle rooms (pure visual, zero collision change)
+  itemSprite('thron', 34.0, 1.35, 5.15, 2.2);
+  itemSprite('kerzenleuchter', 32.3, 1.45, 7.5, 0.9);
+  itemSprite('kerzenleuchter', 35.7, 1.45, 7.5, 0.9);
+  itemSprite('kerzenleuchter', 22.0, 1.45, 12.0, 0.9);
+  itemSprite('kessel', 45.5, 1.45, 4.5, 0.95);
+  itemSprite('kessel', 9.0, 1.35, 5.5, 0.95);
+  itemSprite('ritterruestung', 28.5, 1.05, 8.5, 2.1);
+  itemSprite('ritterruestung', 39.5, 1.05, 8.5, 2.1);
+  itemSprite('ritterruestung', 43.6, 1.05, 18.5, 2.0);
+
+  for (const s of SPOTS) { const ring = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.46, 12), new THREE.MeshBasicMaterial({ color: 0xff3030, transparent: true, opacity: 0.8, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.set(s.x + .5, 0.03, s.z + .5); world.add(ring); s.ring = ring; s.block = null; }
+  for (const [x, z] of [[31, 21.15], [36, 21.15], [29.5, 43.85], [35.5, 43.85], [45.5, 4.15], [20.5, 5.15], [27.15, 15], [41.85, 10], [33.5, 19.85], [49, 13.15], [56.85, 16], [15.15, 9]]) torch(x, z);
+  secretTorch = torchSprites.find(sp => Math.abs(sp.position.x - 15.15) < 0.01 && Math.abs(sp.position.z - 9) < 0.01) || null;
+  cellDoor = new THREE.Group(); for (let y = 0; y < 3; y++) { const m = new THREE.Mesh(BOX, MAT.bars); m.position.set(10.5, y + .5, 17.5); cellDoor.add(m); } world.add(cellDoor); cellDoor.visible = cellClosed;
+  for (const [x, z] of [[12, 30], [50, 30], [20, 38], [58, 6], [8, 26], [40, 40]]) { torch(x + 0.5, z + 0.5, 1.9, 0xffa040, 10, false); const p = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.7, 0.14), lam(T.trunk)); p.position.set(x + 0.5, 0.85, z + 0.5); world.add(p); }
+  torch(9, 12.8, 1.0, 0xff4a10, 9, false); torch(12.5, 10, 2.6, 0xb04cff, 8); torch(10, 17.5, 2.4, 0x6a4cff, 6);
+}
+
+// ================= Figuren (16-Bit Sprite-Blätter: 4 Richtungen x 4 Laufbilder + KO) =================
+const CHAR_FILE = { graf: 'graf', guard: 'wache', cook: 'koch', king: 'koenig', princess: 'prinzessin', maid: 'magd' };
+const CHAR_IMG = {}, CHAR_KO_TEX = {};
+for (const k in CHAR_FILE) {
+  const f = CHAR_FILE[k];
+  CHAR_IMG[k] = new Image();
+  CHAR_IMG[k].src = assetUrl(`figur_${f}.png`);
+  CHAR_KO_TEX[k] = loadTex(`figur_${f}_ko.png`, false);
+}
+
+const CHAR_GEO = new THREE.PlaneGeometry(1.42, 2.13);
+const KO_GEO = new THREE.PlaneGeometry(1.65, 1.10);
+
+function makeChar(look) {
+  const g = new THREE.Group();
+  const sheetTex = new THREE.Texture(CHAR_IMG[look]);
+  sheetTex.magFilter = THREE.NearestFilter;
+  sheetTex.minFilter = THREE.NearestFilter;
+  sheetTex.generateMipmaps = false;
+  sheetTex.repeat.set(0.25, 0.25);
+  sheetTex.offset.set(0, 0.75);
+  if (CHAR_IMG[look].complete) sheetTex.needsUpdate = true;
+  else CHAR_IMG[look].addEventListener('load', () => { sheetTex.needsUpdate = true; });
+
+  const standMat = new THREE.MeshLambertMaterial({ map: sheetTex, transparent: true, alphaTest: 0.45, side: THREE.DoubleSide });
+  const standMesh = new THREE.Mesh(CHAR_GEO, standMat);
+  standMesh.position.y = 1.065;
+  g.add(standMesh);
+
+  const koMat = new THREE.MeshLambertMaterial({ map: CHAR_KO_TEX[look], transparent: true, alphaTest: 0.45, side: THREE.DoubleSide });
+  const koMesh = new THREE.Mesh(KO_GEO, koMat);
+  koMesh.position.y = 0.55;
+  koMesh.visible = false;
+  g.add(koMesh);
+
+  scene.add(g);
+  return { g, standMesh, koMesh, sheetTex, standMat, koMat };
+}
+
+// Teil 5: 16x16 Status-Symbole
+const ICON = {
+  '!': loadTex('icon_alarm.png', false),
+  '?': loadTex('icon_frage.png', false),
+  z:   loadTex('icon_ko_sterne.png', false),
+  Z:   loadTex('icon_zzz.png', false),
+  h:   loadTex('icon_alarm.png', false),
+  w:   loadTex('icon_frage.png', false),
+};
+function sprite() { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: ICON['?'], transparent: true, depthTest: false, fog: false })); s.scale.set(0.55, 0.55, 1); s.visible = false; scene.add(s); return s; }
+
+// ================= Hand (Ego-Ansicht 256x256 PNGs) =================
+const EGO_SRCS = {
+  keule: assetUrl('ego_keule.png'),
+  essen: assetUrl('ego_essen.png'),
+  essenGift: assetUrl('ego_essen_gift.png'),
+  gift: assetUrl('ego_gift.png'),
+  tnt: assetUrl('ego_tnt.png'),
+};
+const egoHandEl = $('egoHand'), egoCarryEl = $('egoCarry');
+let curEgoKey = '';
+let swing = 0;
+
+// ================= Zustand =================
+let player, npcs, plate, S, keys = {}, running = false, over = false, finale = null, paused = false, alarmGlobal = 0;
+const goals = [{ t: 'König vergiften' }, { t: 'Prinzessin entführen' }, { t: '3 TNT legen (0/3)' }, { t: 'Burg sprengen' }];
+const TIPS = ['Zieh an der Fackel neben der Bücherwand – dann öffnet sich dein Versteck.', 'Wer k.o. ist, wacht nach etwa einer Minute auf und verrät dich – sperr ihn in den Kerker!', 'Wer dich bei etwas Bösem sieht, merkt sich dein Aussehen. Dann hilft nur eine neue Verkleidung.', 'Schließ die Kerkertür mit E, sonst laufen deine Gefangenen weg.', 'Als Graf darfst du fast überall hin – benimm dich einfach unauffällig.', 'Schlag niemanden k.o., wenn jemand zuschaut!', 'Verkleidet als Koch darfst du in die Küche und zum König.', 'Versteck k.o. geschlagene Leute im Busch oder in deinem Versteck.', 'Mit Shift schleichst du leise von hinten an.', 'Die Wache in der Kaserne schläft – ihre Rüstung ist eine gute Verkleidung.'];
+const NAME = { guard: 'Wache', royal: 'Leibwache', cook: 'Koch', king: 'König', princess: 'Prinzessin', maid: 'Magd' };
+function newNPC(kind, x, z, opt = {}) {
+  const look = kind === 'royal' ? 'guard' : kind;
+  const n = Object.assign({ kind, look, guard: kind === 'guard' || kind === 'royal', x: x + .5, z: z + .5, dir: 0, tdir: opt.dir || 0, speed: 1.5, state: 'patrol', sus: 0, ko: false, carried: false, path: [], wp: null, wi: 0, post: null, timer: 0, found: false, stripped: false, walk: 0, seen: 0, warned: 0 }, opt);
+  n.dir = n.tdir; n.m = makeChar(look); n.icon = sprite(); return n;
+}
+function reset() {
+  if (npcs) for (const n of npcs) { scene.remove(n.m.g); scene.remove(n.icon); }
+  if (plate) scene.remove(plate.mesh);
+  doorOpen = false; buildMap(); buildWorld();
+  player = { x: 10.5, z: 10.5, y: 1.62, yaw: Math.PI, pitch: 0, sneak: false, carry: null, poison: false, tnt: 0, disguise: 'graf', action: 0, actionT: null, crime: 0, hidden: false, bob: 0 };
+  npcs = [
+    newNPC('king', 33, 5, { sit: true, post: [33.5, 5.6, 0], speed: 0 }),
+    newNPC('royal', 31, 10, { wp: [[30, 6], [30, 12], [37, 12], [37, 6]], speed: 1.3 }),
+    newNPC('guard', 31, 41, { post: [31.5, 41.5, 0], turn: [0, Math.PI, Math.PI * 1.5] }),
+    newNPC('guard', 34, 41, { post: [34.5, 41.5, Math.PI], turn: [Math.PI, Math.PI * 0.5, 0] }),
+    newNPC('guard', 8, 24, { wp: [[8, 24], [30, 24], [56, 24], [56, 31], [43, 37], [30, 33], [22, 27]], speed: 1.6 }),
+    newNPC('guard', 36, 17, { wp: [[36, 17], [28, 17], [28, 12], [20, 13], [20, 18], [28, 18]], speed: 1.4 }),
+    newNPC('guard', 5, 33, { wp: [[5, 32], [20, 32], [20, 44], [5, 44]], speed: 1.5 }),
+    newNPC('guard', 44, 14, { state: 'sleep' }),
+    newNPC('guard', 52, 17, { wp: [[45, 17], [54, 17], [54, 9], [45, 9]], speed: 1.4 }),
+    newNPC('cook', 46, 6, { wp: [[45, 5], [50, 8], [54, 6], [50, 9]], speed: 1.2, pause: 2.5 }),
+    newNPC('princess', 10, 38, { wp: [[10, 36], [15, 39], [8, 42], [14, 35]], speed: 1.0, pause: 3 }),
+    newNPC('maid', 20, 28, { wp: [[19, 29], [36, 28], [50, 23], [36, 26]], speed: 1.2, pause: 2 }),
+    newNPC('maid', 24, 14, { wp: [[24, 14], [20, 9], [31, 17], [36, 18]], speed: 1.1, pause: 3 }),
+    newNPC('guard', 43, 37, { wp: [[43, 37], [56, 31], [56, 24], [30, 24], [8, 24], [22, 27], [30, 33]], speed: 1.6 }),
+    newNPC('guard', 59, 20, { wp: [[59, 21], [59, 5], [60, 12]], speed: 1.3, pause: 2 }),
+    newNPC('guard', 35, 18, { post: [35.5, 18.5, Math.PI], turn: [Math.PI, Math.PI * 0.6, Math.PI * 1.4] }),
+    newNPC('guard', 13, 32, { post: [13.5, 32.5, 0], turn: [0, Math.PI * 0.5, Math.PI * 1.5] }),
+  ];
+  const sl = npcs.find(n => n.state === 'sleep'); sl.x = 44.5; sl.z = 14.5;
+  // Feast plate sprite (item_festtafel.png!)
+  const plateSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: ITEM_T.festtafel, transparent: true, alphaTest: 0.35, fog: true }));
+  plateSprite.scale.set(0.95, 0.95, 1);
+  plate = { at: 'kitchen', poison: false, mesh: plateSprite, timer: 0 };
+  scene.add(plate.mesh); placePlate();
+  goals.forEach(g => g.done = false); goals[0].t = 'König vergiften'; goals[1].t = 'Prinzessin entführen'; goals[2].t = '3 TNT legen (0/3)';
+  for (const s of SPOTS) s.done = false;
+  S = { t: 0, ko: 0, alarms: 0 }; wanted = {}; cellClosed = false; if (cellDoor) cellDoor.visible = false; over = false; finale = null; alarmGlobal = 0; swing = 0;
+  setHeldBody(null); updGoals(); updInv(); say('Muahaha… Heute Nacht fällt Burg Rabenstein.', 4);
+}
+function placePlate() {
+  if (plate.at === 'kitchen') plate.mesh.position.set(50.5, 1.42, 7.5);
+  if (plate.at === 'king') plate.mesh.position.set(33.5, 1.42, 7.5);
+  plate.mesh.visible = plate.at === 'kitchen' || plate.at === 'king';
+}
+function setHeldBody(n) {
+  if (n) {
+    egoCarryEl.src = assetUrl(`figur_${CHAR_FILE[n.look]}_ko.png`);
+    egoCarryEl.style.display = 'block';
+  } else {
+    egoCarryEl.style.display = 'none';
+  }
+}
+
+// ================= HUD =================
+let msgT = 0, tipI = 0, tipT = 0;
+function say(t, d = 3) { $('msg').textContent = t; msgT = d; }
+function updGoals() { $('glist').innerHTML = goals.map(g => `<li class="${g.done ? 'done' : ''}">${g.t}</li>`).join(''); }
+const DIS = { graf: 'Graf (du selbst)', cook: 'Koch', guard: 'Wache', maid: 'Magd' };
+const WHO = { graf: 'Graf Rabenschwarz', cook: 'der Koch', guard: 'eine Wache', maid: 'die Magd' };
+function markWanted(look, by) {
+  if (wanted[look]) return;
+  wanted[look] = true; updInv();
+  say(`${by ? by + ': ' : ''}„Das war ${WHO[look]}! Merkt euch das!“ – Du wirst in diesem Aussehen gesucht.`, 4);
+  beep(330, 0.2, 'sawtooth', 0.05); beep(250, 0.3, 'sawtooth', 0.05);
+}
+function updInv() {
+  const p = player, c = p.carry;
+  $('invtxt').innerHTML = [`Aussehen: <b>${DIS[p.disguise]}</b>`, `Gift: <b>${p.poison ? '1 Flasche' : '–'}</b> · TNT: <b>${p.tnt}</b>`, `In der Hand: <b>${c ? (c.kind === 'plate' ? (plate.poison ? 'Essen (vergiftet!)' : 'Essen') : NAME[c.kind] + ' (k.o.)') : '–'}</b>`, `Gesucht als: <b style="color:${Object.keys(wanted).length ? '#ff6a5a' : 'inherit'}">${Object.keys(wanted).map(w => DIS[w].replace(' (du selbst)', '')).join(', ') || 'niemand'}</b>`].map(x => `<div>${x}</div>`).join('');
+  if (lairPoisonSprite) lairPoisonSprite.visible = !p.poison && !plate.poison;
+  if (lairTntSprite) lairTntSprite.visible = p.tnt + SPOTS.filter(s => s.done).length < 3;
+}
+function target() {
+  const p = player, done = i => goals[i].done;
+  if (!done(0)) {
+    if (!p.poison && !plate.poison) return ['Gift im Versteck', 8.5, 5.5];
+    if (p.disguise !== 'cook' && !(p.carry && p.carry.kind === 'plate')) { const c = npcs.find(n => n.kind === 'cook'); return c.ko ? ['Kochkleidung', c.x, c.z] : ['Koch in der Küche', c.x, c.z]; }
+    if (!(p.carry && p.carry.kind === 'plate')) return ['Essen in der Küche', 50.5, 7.5];
+    return ['Tisch des Königs', 33.5, 8.5];
+  }
+  if (!done(1)) { const pr = npcs.find(n => n.kind === 'princess'); if (inRect(pr, CELL) && !pr.carried) return ['Kerkertür schließen', 10.5, 17.5]; return p.carry === pr ? ['Gefängnis im Versteck', 12.5, 17.5] : ['Prinzessin', pr.x, pr.z]; }
+  if (!done(2)) { if (p.tnt === 0) return ['TNT im Versteck', 12.5, 5.5]; const s = SPOTS.find(s => !s.done); return ['TNT-Stelle: ' + s.name, s.x + .5, s.z + .5]; }
+  return ['Hebel im Versteck', 8.5, 18.5];
+}
+
+// ================= Eingabe =================
+const cv = renderer.domElement;
+let locked = false, lockFails = 0;
+const LOCKMSG = 'Klick ins Bild, um die Maus einzufangen';
+document.addEventListener('pointerlockchange', () => {
+  locked = document.pointerLockElement === cv;
+  if (locked) { lockFails = 0; $('lock').style.display = 'none'; }
+  else if (running && !over && !finale && !isTouch) pause(true);
+});
+document.addEventListener('pointerlockerror', lockError);
+function lockError() {
+  lockFails++;
+  $('lock').textContent = lockFails > 2 ? 'Dieses Fenster erlaubt das Einfangen der Maus nicht – öffne index.html direkt im Browser (Pfeiltasten ← → gehen auch)' : LOCKMSG + ' (nochmal klicken)';
+  $('lock').style.display = 'block';
+}
+function tryLock() { if (isTouch || locked) return; try { const r = cv.requestPointerLock(); if (r && r.catch) r.catch(lockError); } catch (e) { lockError(); } }
+cv.addEventListener('click', () => { if (running && !locked && !paused && !over && !finale) tryLock(); });
+addEventListener('mousemove', e => { if (!running || over || finale || paused) return; if (locked) look(e.movementX, e.movementY); });
+function steerLook() {}
+function look(dx, dy) { player.yaw -= dx * 0.0025; player.pitch = Math.max(-1.35, Math.min(1.35, player.pitch - dy * 0.0025)); }
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase(); keys[k] = true;
+  if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+  if (!running || over || finale || paused) return;
+  if (k === 'e') act(); if (k === 'f') takedown(); if (k === 'g') carryToggle();
+  if (k === 'm') $('map').style.display = $('map').style.display === 'none' ? '' : 'none';
+});
+addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+addEventListener('blur', () => { keys = {}; });
+const isTouch = matchMedia('(pointer:coarse)').matches;
+let joy = { x: 0, z: 0, id: null }, sneakToggle = false, lookT = null;
+if (isTouch) {
+  $('touch').style.display = 'block'; $('keys').style.display = 'none';
+  const J = $('joy'), K = J.firstElementChild;
+  J.addEventListener('touchstart', e => { joy.id = e.changedTouches[0].identifier; e.preventDefault(); }, { passive: false });
+  J.addEventListener('touchmove', e => { for (const t of e.changedTouches) if (t.identifier === joy.id) { const r = J.getBoundingClientRect(); let dx = (t.clientX - r.left - 60) / 50, dz = (t.clientY - r.top - 60) / 50; const l = Math.hypot(dx, dz); if (l > 1) { dx /= l; dz /= l; } joy.x = dx; joy.z = dz; K.style.transform = `translate(${dx * 40}px,${dz * 40}px)`; } e.preventDefault(); }, { passive: false });
+  J.addEventListener('touchend', () => { joy.x = joy.z = 0; joy.id = null; K.style.transform = ''; });
+  cv.addEventListener('touchstart', e => { const t = e.changedTouches[0]; lookT = { id: t.identifier, x: t.clientX, y: t.clientY }; }, { passive: true });
+  cv.addEventListener('touchmove', e => { for (const t of e.changedTouches) if (lookT && t.identifier === lookT.id) { look((t.clientX - lookT.x) * 1.6, (t.clientY - lookT.y) * 1.6); lookT.x = t.clientX; lookT.y = t.clientY; } }, { passive: true });
+  cv.addEventListener('touchend', () => lookT = null);
+  const tap = (id, f) => $(id).addEventListener('touchstart', e => { e.preventDefault(); if (running && !over && !finale) f(); }, { passive: false });
+  tap('tE', act); tap('tF', takedown); tap('tG', carryToggle);
+  tap('tS', () => { sneakToggle = !sneakToggle; $('tS').style.background = sneakToggle ? 'rgba(224,50,43,.5)' : ''; });
+}
+function pause(v) { paused = v; $('pause').style.display = v ? 'flex' : 'none'; if (v) { $('lock').textContent = LOCKMSG; $('lock').style.display = 'block'; } else tryLock(); }
+
+// ================= Interaktion =================
+const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+function lookingAt(x, z, y = 0.8, maxD = 2.4, maxA = 0.42) {
+  const p = player, dx = x - p.x, dz = z - p.z, dy = y - p.y, d = Math.hypot(dx, dz);
+  if (d > maxD) return false; if (d < 0.6) return true;
+  const fx = -Math.sin(p.yaw) * Math.cos(p.pitch), fz = -Math.cos(p.yaw) * Math.cos(p.pitch), fy = Math.sin(p.pitch), l = Math.hypot(dx, dy, dz);
+  return Math.acos(Math.max(-1, Math.min(1, (fx * dx + fy * dy + fz * dz) / l))) < maxA + 0.25 / Math.max(d, 0.8);
+}
+function startAction(t, label, done, crime = true) { player.action = t; player.actionT = { label, done }; if (crime) player.crime = t + 0.2; }
+function interactions() {
+  const p = player, L = [];
+  if (lookingAt(15.15, 9, 2.3, 2.6, 0.5)) L.push({ label: doorOpen ? 'Fackel zurückdrücken (Versteck schließen)' : 'An der Fackel ziehen…', f: toggleDoor });
+  if (lookingAt(13.5, 9.5)) L.push({ label: doorOpen ? 'Geheimgang schließen' : 'Geheimgang öffnen', f: toggleDoor });
+  if (lookingAt(16.5, 14.5)) L.push({ label: 'Im Buch blättern', f: () => say('„Rezepte für Rabenpastete“ – nicht das richtige Buch…', 3) });
+  if (lookingAt(10.5, 17.5, 1.2, 2.6, 0.5)) L.push({ label: cellClosed ? 'Kerkertür aufschließen' : 'Kerkertür zuschließen', f: toggleCell });
+  if (p.carry && p.carry.kind !== 'plate' && !p.carry.stripped && ['cook', 'guard', 'maid'].includes(p.carry.look)) { const v = p.carry; L.push({ label: `Kleidung von ${NAME[v.kind]} anziehen`, f: () => startAction(1.0, 'Ziehe die Kleidung an…', () => disguise(v)) }); }
+  if (lookingAt(20.5, 11.5)) L.push({ label: 'Buch lesen', f: () => say('„Die Geschichte von Burg Rabenstein“ – Langweilig. Muahaha.', 3) });
+  if (lookingAt(8.5, 5.5) && !p.poison && !plate.poison) L.push({ label: 'Gift nehmen', f: () => { p.poison = true; beep(500, 0.2, 'triangle'); say('Eine Flasche „Grüner Tod“. Hihihi.'); updInv(); } });
+  if (lookingAt(12.5, 5.5) && p.tnt + SPOTS.filter(s => s.done).length < 3) L.push({ label: 'TNT einpacken', f: () => { p.tnt = 3 - SPOTS.filter(s => s.done).length; beep(300, 0.2); say(`${p.tnt} TNT im Umhang versteckt.`); updInv(); } });
+  if (lookingAt(10.5, 5.5, 1.5)) L.push({ label: 'Karte ansehen', f: () => say('Deine Pläne: Gift für den König, Prinzessin ins Gefängnis, TNT ans Tor, in den Thronsaal und an den Ostturm.', 5) });
+  if (lookingAt(8.5, 18.5)) L.push({ label: 'HEBEL ZIEHEN', f: detonate });
+  if (plate.at === 'kitchen' && lookingAt(50.5, 7.5, 1) && !p.carry) L.push({ label: 'Essen nehmen', f: () => { plate.at = 'held'; p.carry = { kind: 'plate' }; placePlate(); beep(600, 0.1); updInv(); if (p.disguise !== 'cook') p.crime = 0.5; } });
+  if (p.carry && p.carry.kind === 'plate' && p.poison && !plate.poison) L.push({ label: 'Gift ins Essen kippen', f: () => startAction(1.2, 'Vergifte das Essen…', () => { plate.poison = true; p.poison = false; beep(200, 0.4, 'sawtooth', 0.05, -100); say('Vergiftet! Jetzt schnell zum König.'); updInv(); }) });
+  if (p.carry && p.carry.kind === 'plate' && lookingAt(33.5, 7.5, 1, 2.6)) L.push({ label: 'Dem König servieren', f: () => { plate.at = 'king'; p.carry = null; plate.timer = 3; placePlate(); updInv(); say('König: „Ah, endlich mein Abendessen!“'); } });
+  for (const s of SPOTS) if (!s.done && p.tnt > 0 && lookingAt(s.x + .5, s.z + .5, 0, 2.6, 0.6)) L.push({ label: `TNT legen (${s.name})`, f: () => startAction(1.6, 'Lege TNT…', () => placeTNT(s)) });
+  for (const n of npcs) if (n.ko && !n.carried && !n.stripped && ['cook', 'guard', 'maid'].includes(n.look) && !p.carry && lookingAt(n.x, n.z, 0.2, 2)) L.push({ label: `Als ${NAME[n.look]} verkleiden`, f: () => startAction(1.0, 'Ziehe die Kleidung an…', () => disguise(n)) });
+  if (p.disguise !== 'graf' && lookingAt(9.5, 9.5, 0.5, 3, 0.6) && LAIR_IN(Math.floor(p.x), Math.floor(p.z))) L.push({ label: 'Wieder Graf-Umhang anziehen', f: () => { p.disguise = 'graf'; say('Du bist wieder Graf Rabenschwarz.'); updInv(); } });
+  for (const n of npcs) if (!n.ko && !n.carried && n.state !== 'sleep' && lookingAt(n.x, n.z, 1.4, 2.2)) { L.push({ label: `Mit ${NAME[n.kind]} reden`, f: () => talk(n), npc: n }); break; }
+  return L;
+}
+const TALK = {
+  guard: ['„Guten Abend, Herr Graf.“', '„Ruhige Nacht heute, Herr Graf.“', '„Alles in Ordnung, Herr Graf!“'],
+  royal: ['„Der König möchte nicht gestört werden.“', '„Ich bewache Seine Majestät mit meinem Leben!“'],
+  cook: ['„Das Abendessen des Königs ist gleich fertig!“', '„Raus aus meiner Küche!“'],
+  king: ['„Ah, mein treuer Berater Rabenschwarz!“', '„Wo bleibt nur mein Abendessen?“'],
+  princess: ['„Hallo Onkel Graf! Schöne Blumen, oder?“', '„Ich pflücke Blumen für Papa.“'],
+  maid: ['„Guten Abend, Herr Graf.“', '„So viel Arbeit heute…“'],
+};
+function talk(n) { const a = TALK[n.kind]; say(`${NAME[n.kind]}: ${a[Math.random() * a.length | 0]}`, 3); n.tdir = Math.atan2(player.x - n.x, player.z - n.z); n.wait = 2; beep(300 + Math.random() * 200, 0.06, 'triangle', 0.04); }
+function toggleDoor() { doorOpen = !doorOpen; player.crime = 0.6; beep(doorOpen ? 220 : 160, 0.5, 'sawtooth', 0.05, doorOpen ? -90 : 60); say(doorOpen ? 'Klack! Die Bücherwand gleitet knirschend zur Seite…' : 'Die Bücherwand schließt sich.'); }
+function toggleCell() {
+  if (Math.floor(player.x) === 10 && Math.floor(player.z) === 17) { say('Geh erst aus der Tür heraus.', 1.5); return; }
+  for (const n of npcs) if (!n.carried && Math.floor(n.x) === 10 && Math.floor(n.z) === 17) { say('Da steht jemand in der Tür!', 1.5); return; }
+  cellClosed = !cellClosed; if (cellDoor) cellDoor.visible = cellClosed;
+  beep(cellClosed ? 140 : 200, 0.25, 'square', 0.06); beep(cellClosed ? 90 : 260, 0.12, 'square', 0.05);
+  say(cellClosed ? 'Kerkertür abgeschlossen. Da kommt keiner mehr raus!' : 'Kerkertür offen.', 2);
+}
+function act() { if (player.action > 0) return; const L = interactions(); if (L.length) L[0].f(); }
+function disguise(n) { n.stripped = true; player.disguise = n.look; say(`Verkleidet als ${NAME[n.look]}. Benimm dich unauffällig!`, 3); updInv(); }
+function placeTNT(s) {
+  s.done = true; player.tnt--; C(s.x, s.z).tntPlaced = true;
+  const m = itemSprite('tnt', s.x + .5, 0.55, s.z + .5, 1.15);
+  s.block = m; s.ring.visible = false;
+  const n = SPOTS.filter(q => q.done).length; goals[2].t = `3 TNT legen (${n}/3)`; if (n === 3) goals[2].done = true;
+  beep(180, 0.2); say(n === 3 ? 'Alle TNT liegen bereit!' : `TNT gelegt (${n}/3).`); updGoals(); updInv();
+}
+function frontNPC() { let best = null, bd = 9; for (const n of npcs) { if (n.carried || n.ko) continue; if (lookingAt(n.x, n.z, 1.2, 1.9, 0.5) && dist(player, n) < bd) { bd = dist(player, n); best = n; } } return best; }
+function takedown() {
+  if (player.action > 0 || (player.carry && player.carry.kind !== 'plate')) return;
+  swing = 1; beep(120, 0.08, 'square', 0.05);
+  const n = frontNPC();
+  if (!n) { for (const q of npcs) if (q.ko && !q.carried && !q.poisoned && lookingAt(q.x, q.z, 0.2, 2.0, 0.6)) { q.koT = 70; q.attacker = player.disguise; player.crime = 0.6; say(`Noch eins auf die Mütze – ${NAME[q.kind]} schläft weiter.`, 2); beep(120, 0.15, 'square', 0.06); return; } return; }
+  if (n.state === 'chase') { const a = Math.atan2(player.x - n.x, player.z - n.z), da = Math.abs(((a - n.dir + Math.PI * 3) % (Math.PI * 2)) - Math.PI); if (da < 1.6) { say('Er wehrt deinen Schlag ab!', 1.5); return; } }
+  knock(n); S.ko++; player.crime = 0.8; player.action = 0.4; player.actionT = null;
+  setTimeout(() => { beep(140, 0.15, 'square', 0.08); beep(90, 0.25, 'square', 0.06); }, 80);
+  say(`${NAME[n.kind]} ist k.o.!`, 2);
+  if (n.kind === 'king' && !goals[0].done) { goals[0].done = true; goals[0].t = 'König ausgeschaltet'; updGoals(); }
+}
+function knock(n) { n.ko = true; n.state = 'ko'; n.sus = 0; n.path = []; n.sit = false; n.attacker = player.disguise; n.koT = 70; n.found = false; }
+function wake(n) {
+  n.ko = false; n.found = true; n.sus = 0;
+  if (n.carried) { n.carried = false; n.x = player.x; n.z = player.z; player.carry = null; setHeldBody(null); updInv(); say(`${NAME[n.kind]} wacht in deinen Armen auf und zappelt sich los!`, 2.5); }
+  if (inRect(n, CELL) && cellClosed) { n.state = 'jail'; n.shout = 3; say(`${NAME[n.kind]}: „Hilfe! Lasst mich hier raus!“`, 3); return; }
+  const inLair = inRect(n, LAIR);
+  markWanted(inLair ? 'graf' : n.attacker, NAME[n.kind]);
+  alarmGlobal = 45; S.alarms++;
+  if (n.guard) { n.state = 'search'; n.timer = 8; n.path = astar(n.x, n.z, player.x, player.z) || []; }
+  else { n.state = 'flee'; n.timer = 6; callGuard(n.x, n.z); n.path = astar(n.x, n.z, 32, 30) || []; }
+}
+function carryToggle() {
+  const p = player; if (p.action > 0) return;
+  if (p.carry && p.carry.kind !== 'plate') {
+    const n = p.carry, fx = p.x - Math.sin(p.yaw) * 0.8, fz = p.z - Math.cos(p.yaw) * 0.8, ok = !solid(Math.floor(fx), Math.floor(fz));
+    n.x = ok ? fx : p.x; n.z = ok ? fz : p.z; n.carried = false; p.carry = null; setHeldBody(null); updInv();
+    if (inRect(n, CELL) && !cellClosed) say('Jetzt die Kerkertür zuschließen (E)!', 3);
+    return;
+  }
+  if (p.carry) { say('Du hältst schon das Essen.', 1.2); return; }
+  let best = null; for (const n of npcs) if (n.ko && !n.carried && lookingAt(n.x, n.z, 0.2, 2.2, 0.7)) best = n;
+  if (!best) return;
+  if (best.kind === 'king') { say('Der König ist viel zu schwer!', 1.5); return; }
+  best.carried = true; p.carry = best; best.found = false; setHeldBody(best); updInv(); beep(220, 0.1);
+}
+const inRect = (n, r) => n.x >= r.x1 && n.x <= r.x2 + 1 && n.z >= r.z1 && n.z <= r.z2 + 1;
+function detonate() {
+  const miss = goals.slice(0, 3).filter(g => !g.done);
+  if (miss.length) { say('Noch nicht! Erst: ' + miss.map(g => g.t.split(' (')[0]).join(', ') + '.', 4); beep(120, 0.2); return; }
+  goals[3].done = true; updGoals(); finale = { t: 0, booms: 0 }; for (const id of ['cross', 'prompt', 'comp', 'sus', 'map', 'keys', 'inv']) $(id).style.visibility = 'hidden'; egoHandEl.style.display = 'none'; egoCarryEl.style.display = 'none'; if (document.pointerLockElement) document.exitPointerLock(); say('Muahahaha! 3… 2… 1…', 3); beep(80, 1.2, 'sawtooth', 0.06, 200);
+}
+
+// ================= KI =================
+function sees(n, tx, tz, mult = 1) {
+  if (n.ko || n.state === 'sleep' || n.carried) return false;
+  const dx = tx - n.x, dz = tz - n.z, d = Math.hypot(dx, dz), range = (n.guard ? 10 : 8) * (alarmGlobal > 0 ? 1.2 : 1) * mult;
+  if (d > range) return false;
+  const da = Math.abs(((Math.atan2(dx, dz) - n.dir + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+  if (da > 0.85 && d > 1.3) return false;
+  return los(n.x, n.z, tx, tz);
+}
+function zoneOf(p) { for (const z of ZONES) if (inRect(p, z.r)) return z; return null; }
+function badness() {
+  const p = player;
+  if (p.crime > 0) return 3;
+  if (p.carry && p.carry.kind !== 'plate') return 2.5;
+  if (LAIR_IN(Math.floor(p.x), Math.floor(p.z))) return 3;
+  if (wanted[p.disguise]) return 1.5;
+  if (p.carry && p.carry.kind === 'plate' && p.disguise === 'graf') return 0.5;
+  const z = zoneOf(p); if (z && !z.ok.includes(p.disguise)) return 0.45;
+  return 0;
+}
+function alarm(n, txt) {
+  if (n.state !== 'chase') { S.alarms++; say(`${NAME[n.kind]}: „${txt}“`, 2.5); beep(880, 0.15); beep(660, 0.2); }
+  markWanted(player.disguise, NAME[n.kind]);
+  n.state = 'chase'; n.sus = 1; n.lost = 0; n.lastX = player.x; n.lastZ = player.z; alarmGlobal = 45;
+  for (const o of npcs) if (o !== n && o.guard && !o.ko && o.state !== 'chase' && o.state !== 'sleep' && dist(o, n) < 15) { o.state = 'search'; o.path = astar(o.x, o.z, player.x, player.z) || []; o.timer = 6; }
+}
+function callGuard(x, z) { let best = null, bd = 1e9; for (const o of npcs) if (o.guard && !o.ko && o.state !== 'sleep' && o.state !== 'chase') { const d = Math.hypot(o.x - x, o.z - z); if (d < bd) { bd = d; best = o; } } if (best) { best.state = 'search'; best.path = astar(best.x, best.z, x, z) || []; best.timer = 6; } }
+function scream(n, why) {
+  if (n.state === 'flee') return;
+  n.state = 'flee'; n.timer = 5; say(`${NAME[n.kind]}: „${why || 'Hiilfe! Wachen!'}“`, 2.5); beep(1200, 0.12, 'triangle'); beep(1000, 0.18, 'triangle');
+  callGuard(player.x, player.z);
+  n.path = astar(n.x, n.z, Math.max(2, Math.min(61, n.x + (n.x - player.x) * 2)), Math.max(2, Math.min(45, n.z + (n.z - player.z) * 2))) || [];
+}
+function moveEnt(e, dx, dz, r = 0.28) {
+  const ok = (nx, nz) => !(solid(Math.floor(nx - r), Math.floor(nz - r)) || solid(Math.floor(nx + r), Math.floor(nz - r)) || solid(Math.floor(nx - r), Math.floor(nz + r)) || solid(Math.floor(nx + r), Math.floor(nz + r)));
+  if (ok(e.x + dx, e.z)) e.x += dx; if (ok(e.x, e.z + dz)) e.z += dz;
+}
+function follow(n, sp, dt) {
+  if (!n.path || !n.path.length) return true;
+  const [tx, tz] = n.path[0], dx = tx - n.x, dz = tz - n.z, d = Math.hypot(dx, dz);
+  if (d < 0.12) { n.path.shift(); return !n.path.length; }
+  const s = Math.min(d, sp * dt); n.tdir = Math.atan2(dx, dz);
+  const ox = n.x, oz = n.z; moveEnt(n, dx / d * s, dz / d * s); const mv = Math.hypot(n.x - ox, n.z - oz); n.walk += mv * 6;
+  if (mv < 0.001) { n.stuck = (n.stuck || 0) + dt; if (n.stuck > 1) { n.path.shift(); n.stuck = 0; } }
+  return false;
+}
+function turnTo(n, dt, sp = 4) { const d = ((n.tdir - n.dir + Math.PI * 3) % (Math.PI * 2)) - Math.PI; n.dir += Math.max(-sp * dt, Math.min(sp * dt, d)); }
+function patrol(n, dt) {
+  if (n.wait > 0) { n.wait -= dt; return; }
+  if (n.post) {
+    if (Math.hypot(n.post[0] - n.x, n.post[1] - n.z) > 0.4) { if (!n.path.length) n.path = astar(n.x, n.z, n.post[0], n.post[1]) || []; follow(n, 1.4, dt); return; }
+    n.x = n.post[0]; n.z = n.post[1];
+    if (n.turn) { n.timer -= dt; if (n.timer <= 0) { n.ti = ((n.ti || 0) + 1) % n.turn.length; n.tdir = n.turn[n.ti]; n.timer = 4; } } else n.tdir = n.post[2];
+    return;
+  }
+  if (!n.wp) return;
+  if (!n.path.length) { const [wx, wz] = n.wp[n.wi]; n.path = astar(n.x, n.z, wx, wz) || []; if (!n.path.length) { n.wi = (n.wi + 1) % n.wp.length; n.wait = n.pause || 0.5; } }
+  if (follow(n, n.speed, dt)) { n.wi = (n.wi + 1) % n.wp.length; n.wait = n.pause || 0.4; }
+}
+function updateNPC(n, dt) {
+  if (n.carried || n.ko || n.state === 'sleep') return;
+  if (n.state === 'jail') {
+    if (!cellClosed) { n.state = 'flee'; n.timer = 8; markWanted('graf', NAME[n.kind]); say(`${NAME[n.kind]}: „Ich bin frei! Graf Rabenschwarz ist der Schurke!“`, 3); alarmGlobal = 45; callGuard(n.x, n.z); n.path = astar(n.x, n.z, 20, 13) || []; return; }
+    n.shout -= dt; n.tdir += dt * 0.4; if (n.shout <= 0) { n.shout = 14; if (dist(n, player) < 14) say(`${NAME[n.kind]}: „${n.kind === 'princess' ? 'Lass mich raus, du böser Graf!' : 'Hilfe! Ich bin eingesperrt!'}“`, 2.5); }
+    turnTo(n, dt); return;
+  }
+  const p = player, seeP = !p.hidden && sees(n, p.x, p.z, p.sneak ? 0.65 : 1), bad = seeP ? badness() : 0;
+  for (const b of npcs) if (b.ko && !b.carried && !b.found && b !== n && !inRect(b, LAIR) && sees(n, b.x, b.z, 0.8)) {
+    b.found = true;
+    if (n.guard) { say(`${NAME[n.kind]}: „${b.kind === 'king' ? 'Der König! Er ist umgekippt!' : 'Da liegt jemand! ALARM!'}“`, 2.5); alarmGlobal = 45; S.alarms++; n.state = 'search'; n.path = astar(n.x, n.z, b.x, b.z) || []; n.timer = 8; beep(880, 0.2); }
+    else scream(n, 'Hilfe! Da liegt jemand!');
+  }
+  if (n.guard && doorOpen && !['chase', 'door'].includes(n.state) && sees(n, 14.5, 12, 0.8)) { n.state = 'door'; n.path = astar(n.x, n.z, 15, 12) || []; say(`${NAME[n.kind]}: „Nanu? Eine Tür in der Bücherwand?“`, 2.5); }
+  if (n.guard) {
+    if (n.state !== 'chase') {
+      if (bad > 0) {
+        const d = dist(n, p), rate = bad >= 2 ? 1.6 + bad * 0.6 : bad * (0.6 + (1 - d / 10)) * (alarmGlobal > 0 ? 1.6 : 1);
+        n.sus += dt * rate; n.tdir = Math.atan2(p.x - n.x, p.z - n.z);
+        if (bad < 2 && n.sus > 0.25 && n.warned <= 0) { say(`${NAME[n.kind]}: „${wanted[p.disguise] ? 'He, du da! Dich suchen wir doch!' : zoneOf(p) ? `Herr ${p.disguise === 'graf' ? 'Graf' : 'Kollege'}, hier dürfen Sie nicht rein!` : 'Herr Graf, das ist das Essen des Königs!'}“`, 2.5); n.warned = 6; beep(500, 0.1, 'triangle'); }
+        if (n.sus >= 1) alarm(n, bad >= 2 ? 'Halt! Verbrecher!' : 'Jetzt reicht es! Festnehmen!');
+      } else n.sus = Math.max(0, n.sus - dt * 0.2);
+      n.warned -= dt;
+    }
+    if (n.state === 'chase') {
+      if (seeP) { n.lastX = p.x; n.lastZ = p.z; n.lost = 0; } else n.lost += dt;
+      n.rep = (n.rep || 0) - dt; if (n.rep <= 0) { n.path = astar(n.x, n.z, n.lastX, n.lastZ) || []; n.rep = 0.4; }
+      follow(n, 3.6, dt);
+      if (dist(n, p) < 0.8) caught(n);
+      if (n.lost > 6) { n.state = 'search'; n.timer = 5; n.sus = 0.4; n.path = []; }
+    } else if (n.state === 'search') {
+      if (n.path.length) follow(n, 2.5, dt); else { n.timer -= dt; n.tdir += dt * 1.5; if (n.timer <= 0) { n.state = 'patrol'; n.path = []; } }
+      if (p.hidden && dist(n, p) < 0.9) caught(n);
+    } else if (n.state === 'door') {
+      if (follow(n, 2.2, dt)) { doorOpen = false; say(`${NAME[n.kind]}: „Merkwürdig… ich mach die mal zu.“`, 2.5); n.state = 'patrol'; n.path = []; }
+    } else patrol(n, dt);
+  } else {
+    if (n.state === 'flee') { follow(n, 3, dt); n.timer -= dt; if (n.timer <= 0) { n.state = 'patrol'; n.path = []; } }
+    else {
+      if (bad >= 1.5) { n.seen += dt; n.tdir = Math.atan2(p.x - n.x, p.z - n.z); if (n.seen > 0.6) { n.seen = 0; markWanted(p.disguise, NAME[n.kind]); scream(n); } }
+      else n.seen = Math.max(0, n.seen - dt);
+      if (n.state !== 'flee') patrol(n, dt);
+    }
+  }
+  turnTo(n, dt);
+}
+function caught(n) {
+  if (over) return; over = true; beep(200, 0.5, 'sawtooth', 0.08, -120);
+  if (document.pointerLockElement) document.exitPointerLock();
+  $('overtxt').textContent = `${NAME[n.kind]} hat dich geschnappt! Graf Rabenschwarz landet in seinem eigenen Kerker…`;
+  setTimeout(() => $('over').style.display = 'flex', 600);
+}
+
+// ================= Schleife =================
+const clock = new THREE.Clock();
+let animFramePrev = -1;
+function frame() { requestAnimationFrame(frame); const dt = Math.min(clock.getDelta(), 0.05); if (running && !over && !paused) update(dt); draw(dt); renderer.clear(); renderer.render(scene, camera); }
+function update(dt) {
+  const p = player; S.t += dt;
+  if (finale) { updateFinale(dt); return; }
+  steerLook(dt);
+  if (keys['arrowleft']) p.yaw += dt * 2.2; if (keys['arrowright']) p.yaw -= dt * 2.2;
+  p.sneak = keys['shift'] || sneakToggle;
+  let mx = (keys['d'] ? 1 : 0) - (keys['a'] ? 1 : 0) + joy.x, mz = (keys['s'] || keys['arrowdown'] ? 1 : 0) - (keys['w'] || keys['arrowup'] ? 1 : 0) + joy.z;
+  if (p.action > 0) { p.action -= dt; mx = mz = 0; if (p.action <= 0 && p.actionT) { const f = p.actionT.done; p.actionT = null; f(); } }
+  if (p.crime > 0) p.crime -= dt;
+  const l = Math.hypot(mx, mz);
+  if (l > 0.1) {
+    const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw), rx = -fz, rz = fx, k = 1 / Math.max(1, l);
+    const sp = (p.sneak ? 1.7 : 3.6) * (p.carry && p.carry.kind !== 'plate' ? 0.65 : 1);
+    const ox = p.x, oz = p.z; moveEnt(p, (rx * mx - fx * mz) * k * sp * dt, (rz * mx - fz * mz) * k * sp * dt, 0.3);
+    const mv = Math.hypot(p.x - ox, p.z - oz); p.bob += mv * 2.6;
+    stepT -= mv; if (stepT <= 0) { stepT = p.sneak ? 1.4 : 1.1; beep(p.sneak ? 70 : 90, 0.04, 'triangle', p.sneak ? 0.015 : 0.03); }
+  }
+  const cc = C(Math.floor(p.x), Math.floor(p.z)); p.hidden = cc.b === 'bush' && !(p.carry && p.carry.kind !== 'plate') && p.sneak;
+  for (const n of npcs) if (n.ko && !n.poisoned && n.kind !== 'king' && !n.carriedNoWake) { n.koT -= dt; if (n.koT <= 0) wake(n); }
+  for (const n of npcs) updateNPC(n, dt);
+  { const pr = npcs.find(n => n.kind === 'princess'), ok = !pr.carried && inRect(pr, CELL) && cellClosed;
+    if (ok !== !!goals[1].done) { goals[1].done = ok; goals[1].t = ok ? 'Prinzessin entführt (eingesperrt)' : 'Prinzessin entführen'; updGoals(); if (ok) { say('Die Prinzessin sitzt hinter Gittern. Muahaha!', 3); beep(300, 0.2); beep(450, 0.3); } } }
+  if (alarmGlobal > 0) alarmGlobal -= dt;
+  if (plate.at === 'king') {
+    plate.timer -= dt;
+    if (plate.timer <= 0) {
+      const k = npcs[0];
+      if (plate.poison && !k.ko) { knock(k); k.poisoned = true; goals[0].done = true; goals[0].t = 'König vergiftet'; updGoals(); say('Der König isst… wird ganz grün… und kippt um! Muahaha!', 4); beep(400, 0.3, 'sawtooth', 0.05, -300); }
+      else if (!k.ko) say('König: „Köstlich! Lob an den Koch!“', 3);
+      plate.at = 'gone'; placePlate();
+    }
+  }
+  // Hinweis
+  const L = interactions();
+  let pr = '';
+  if (p.action > 0 && p.actionT) pr = p.actionT.label;
+  else if (L.length && !L[0].npc) pr = `<b>[E]</b> ${L[0].label}`;
+  else { const n = frontNPC(); if (n) pr = `<b>[F]</b> k.o. schlagen · <b>[E]</b> reden`; else if (p.carry && p.carry.kind !== 'plate') pr = '<b>[G]</b> ablegen'; else { for (const q of npcs) if (q.ko && !q.carried && lookingAt(q.x, q.z, 0.2, 2.2, 0.7)) { pr = `<b>[G]</b> ${NAME[q.kind]} tragen` + (q.poisoned ? '' : ` · wacht in ${Math.ceil(q.koT)} s auf · <b>[F]</b> nochmal`) + (L.length && !L[0].npc ? '' : (!q.stripped && ['cook', 'guard', 'maid'].includes(q.look) ? ' · <b>[E]</b> verkleiden' : '')); break; } } }
+  if (!pr && L.length) pr = `<b>[E]</b> ${L[0].label}`;
+  $('prompt').innerHTML = pr;
+  let mx2 = 0, chase = false; for (const n of npcs) if (n.guard && !n.ko) { mx2 = Math.max(mx2, n.sus); if (n.state === 'chase') chase = true; }
+  $('sfill').style.width = (chase ? 100 : mx2 * 100) + '%'; $('sfill').style.background = chase ? 'var(--red)' : mx2 > 0.5 ? '#ff8a1a' : 'var(--gold)';
+  $('state').textContent = chase ? 'ALARM! Sie jagen dich!' : p.hidden ? 'Versteckt im Busch' : mx2 > 0.05 ? 'Eine Wache wird misstrauisch…' : LAIR_IN(Math.floor(p.x), Math.floor(p.z)) ? 'In deinem geheimen Versteck' : badness() >= 2 ? 'Vorsicht – das ist verdächtig!' : wanted[p.disguise] ? 'Man sucht dich in diesem Aussehen – verkleide dich!' : alarmGlobal > 0 ? 'Die Wachen sind aufmerksam' : 'Niemand ahnt etwas';
+  $('vig').className = chase ? 'danger' : '';
+  const [tn, tx, tz] = target(), dx = tx - p.x, dz = tz - p.z, ang = Math.atan2(-dx, -dz) - p.yaw, arrows = ['↑', '↖', '←', '↙', '↓', '↘', '→', '↗'];
+  $('ctarget').textContent = tn; $('cdist').textContent = Math.round(Math.hypot(dx, dz)) + ' m'; $('arrow').textContent = arrows[((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 8];
+  if (msgT > 0) { msgT -= dt; if (msgT <= 0) $('msg').textContent = ''; }
+  tipT -= dt; if (tipT <= 0) { tipT = 10; $('tip').textContent = TIPS[tipI++ % TIPS.length]; }
+}
+
+function draw(dt) {
+  if (!player) return;
+  const t = clock.elapsedTime, p = player;
+
+  // Animate 4-frame Lava, Water & Torches!
+  const af = Math.floor(t * 5) % 4;
+  if (af !== animFramePrev) {
+    animFramePrev = af;
+    MAT.lava.map = LAVA_FRAMES[af];
+    MAT.lava.emissiveMap = LAVA_FRAMES[af];
+    MAT.water.map = WATER_FRAMES[af];
+    for (let i = 0; i < torchSprites.length; i++) {
+      torchSprites[i].material.map = TORCH_FRAMES[(af + i) % 4];
+    }
+    if (secretTorch) secretTorch.material.rotation += ((doorOpen ? 0.75 : 0) - secretTorch.material.rotation) * 0.25;
+  }
+
+  for (const n of npcs) {
+    const g = n.m.g;
+    g.visible = !n.carried;
+    const isDown = n.ko || n.state === 'sleep';
+    n.m.standMesh.visible = !isDown;
+    n.m.koMesh.visible = isDown;
+
+    if (isDown) {
+      g.position.set(n.x, n.state === 'sleep' ? 0.92 : 0.0, n.z);
+    } else {
+      g.position.set(n.x, n.sit ? 0.22 : 0.0, n.z);
+      // Compute 4-direction sprite row relative to camera viewpoint
+      const camAng = Math.atan2(camera.position.x - n.x, camera.position.z - n.z);
+      const rel = ((camAng - n.dir + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      let row = 0; // front
+      if (Math.abs(rel) <= Math.PI * 0.25) row = 0;
+      else if (Math.abs(rel) >= Math.PI * 0.75) row = 1; // back
+      else if (rel > 0) row = 2; // left
+      else row = 3; // right
+      const mv = n.lw !== n.walk;
+      n.lw = n.walk;
+      const col = mv ? (Math.floor(n.walk * 1.4) % 4) : 0;
+      n.m.sheetTex.offset.set(col * 0.25, 1 - (row + 1) * 0.25);
+    }
+    // Y-axis billboard facing camera
+    g.rotation.set(0, Math.atan2(camera.position.x - n.x, camera.position.z - n.z), 0);
+
+    if (n.poisoned) {
+      n.m.standMat.color.setHex(0x88f078);
+      n.m.koMat.color.setHex(0x88f078);
+    } else {
+      n.m.standMat.color.setHex(0xffffff);
+      n.m.koMat.color.setHex(0xffffff);
+    }
+
+    const ic = n.icon; ic.position.set(n.x, 2.45, n.z); ic.visible = true;
+    if (n.carried) ic.visible = false;
+    else if (n.ko) { ic.material.map = ICON.z; ic.position.set(n.x + Math.sin(t * 3) * 0.22, 1.05, n.z + Math.cos(t * 3) * 0.22); }
+    else if (n.state === 'sleep') { ic.material.map = ICON.Z; ic.position.y = 1.9 + Math.sin(t * 2) * 0.15; }
+    else if (n.state === 'chase') ic.material.map = ICON['!'];
+    else if (n.state === 'flee') ic.material.map = ICON.h;
+    else if (n.sus > 0.05 || n.state === 'search' || n.state === 'door') { ic.material.map = n.sus > 0.5 ? ICON.w : ICON['?']; }
+    else ic.visible = false;
+  }
+  for (const m of secretMeshes) { const ty = (doorOpen ? -4 : 0) + m.userData.y; m.position.y += (ty - m.position.y) * Math.min(1, dt * 3); }
+  for (const s of SPOTS) if (s.ring) s.ring.material.opacity = 0.45 + Math.sin(t * 4) * 0.35;
+  for (let i = 0; i < lights.length; i++) lights[i].intensity = 1.35 + Math.sin(t * 9 + i * 7) * 0.14 + Math.sin(t * 23 + i) * 0.07;
+  if (finale) return;
+
+  // Kamera (Ego)
+  const eye = p.sneak ? 1.15 : 1.62; p.y += (eye - p.y) * Math.min(1, dt * 10);
+  camera.position.set(p.x, p.y + Math.sin(p.bob) * 0.045, p.z); camera.rotation.set(p.pitch, p.yaw, 0);
+
+  // Ego-Ansicht Hand (256x256 PNGs)
+  if (swing > 0) swing = Math.max(0, swing - dt * 3.5);
+  const sw = Math.sin(swing * Math.PI);
+  if (running && !over && !finale) {
+    let wantKey = 'keule';
+    if (swing > 0) wantKey = 'keule';
+    else if (p.carry && p.carry.kind === 'plate') wantKey = plate.poison ? 'essenGift' : 'essen';
+    else if (p.tnt > 0 && !p.carry) wantKey = 'tnt';
+    else if (p.poison && !p.carry) wantKey = 'gift';
+    if (wantKey !== curEgoKey) {
+      curEgoKey = wantKey;
+      egoHandEl.src = EGO_SRCS[wantKey];
+    }
+    egoHandEl.style.display = (p.carry && p.carry.kind !== 'plate') ? 'none' : 'block';
+    const bx = Math.sin(p.bob * 0.5) * 10;
+    const by = Math.abs(Math.cos(p.bob * 0.5)) * 12;
+    const rot = -sw * 46;
+    const tx = bx - sw * 52;
+    const ty = by - sw * 28;
+    egoHandEl.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;
+    egoCarryEl.style.transform = `translate(${(-bx * 0.6).toFixed(1)}px, ${(by * 0.7).toFixed(1)}px)`;
+  } else {
+    egoHandEl.style.display = 'none';
+  }
+  drawMini();
+}
+
+// Minikarte
+const mini = $('mini').getContext('2d');
+const MC = { wall: '#6c6c74', tower: '#55535e', pwall: '#a89c86', dark: '#2a1838', shelf: '#7a5030', bush: '#2f6a2a', trunk: '#5a3c22', table: '#8c6036', gold: '#e0b030', red: '#962020', well: '#888', fence: '#7a5530', hay: '#d2b03c', crate: '#9a6e3a', barrel: '#7a5030', stove: '#333', bed: '#a03030', bars: '#555', brew: '#5cff6a', tnt: '#e0322b', lever: '#e0322b', lectern: '#c9a227', map: '#c9a227' };
+const FC = { grass: '#2f5a28', flowers: '#36622c', path: '#776a58', cobble: '#5c5c62', wood: '#6e4c2c', stoneFloor: '#5c5c64', carpet: '#8a1a22', tile: '#9a9282', obsidian: '#2a1838', lava: '#ff6a10' };
+function drawMini() {
+  if (!grid || $('map').style.display === 'none') return;
+  for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) { const c = C(x, z); mini.fillStyle = c.secret ? (doorOpen ? FC.obsidian : MC.shelf) : c.b ? MC[c.b] || '#666' : FC[c.f] || '#333'; mini.fillRect(x * 3, z * 3, 3, 3); }
+  for (const s of SPOTS) { mini.fillStyle = s.done ? '#ff3030' : '#ffb0b0'; mini.fillRect(s.x * 3, s.z * 3, 3, 3); }
+  for (const n of npcs) { if (n.carried) continue; mini.fillStyle = n.ko ? '#777' : n.guard ? (n.state === 'chase' ? '#ff2020' : '#ffd23a') : '#fff'; mini.fillRect(n.x * 3 - 2, n.z * 3 - 2, 4, 4); }
+  const p = player; mini.fillStyle = '#c86bff'; mini.fillRect(p.x * 3 - 3, p.z * 3 - 3, 6, 6);
+  mini.strokeStyle = '#c86bff'; mini.beginPath(); mini.moveTo(p.x * 3, p.z * 3); mini.lineTo(p.x * 3 - Math.sin(p.yaw) * 9, p.z * 3 - Math.cos(p.yaw) * 9); mini.stroke();
+}
+
+// ================= Finale =================
+let parts = [];
+function updateFinale(dt) {
+  const F = finale; F.t += dt;
+  const a = 0.3 + F.t * 0.12, r = 58 - Math.min(F.t, 4) * 2, sh = F.fly ? Math.max(0, 1.2 - (F.t - 2.6) * 0.3) : 0;
+  camera.position.set(32 + Math.cos(a) * r + rnd(-sh, sh), 30 + rnd(-sh, sh), 24 + Math.sin(a) * r); camera.lookAt(32, 4, 22);
+  scene.fog.density = 0.008;
+  if (F.booms < 3 && F.t > 1 + F.booms * 0.5) { const s = SPOTS[F.booms]; noiseHit(0.6); flash(s.x + .5, s.z + .5); if (s.block) s.block.visible = false; F.booms++; }
+  if (F.t > 2.6 && !F.fly) {
+    F.fly = true; noiseHit(0.9, 1.4, 400);
+    for (const b of inst) { const d = b.pos.clone().sub(new THREE.Vector3(32, 0, 22)); d.y = 0; d.normalize(); b.vel = new THREE.Vector3(d.x * rnd(4, 15), rnd(6, 20), d.z * rnd(4, 15)); b.vr = new THREE.Vector3(rnd(-6, 6), rnd(-6, 6), rnd(-6, 6)); b.delay = rnd(0, 1.0) + Math.hypot(b.pos.x - 32, b.pos.z - 22) * 0.02; }
+    for (const m of secretMeshes) m.visible = false;
+    for (let i = 0; i < 12; i++) setTimeout(() => { noiseHit(0.35, 0.8, 500); flash(rnd(8, 56), rnd(4, 44)); }, i * 170);
+  }
+  if (F.fly) {
+    const M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), touched = new Set();
+    for (const b of inst) {
+      if (b.delay > 0) { b.delay -= dt; continue; }
+      b.vel.y -= 22 * dt; b.pos.addScaledVector(b.vel, dt); b.rot.x += b.vr.x * dt; b.rot.y += b.vr.y * dt; b.rot.z += b.vr.z * dt;
+      if (b.pos.y < 0.5 && b.vel.y < 0) { b.pos.y = 0.5; b.vel.multiplyScalar(0.3); b.vel.y = 0; b.vr.multiplyScalar(0.5); }
+      q.setFromEuler(b.rot); M4.compose(b.pos, q, one); b.mesh.setMatrixAt(b.i, M4); touched.add(b.mesh);
+    }
+    touched.forEach(m => m.instanceMatrix.needsUpdate = true);
+    for (const n of npcs) if (!n.carried && !inRect(n, LAIR)) { n.ko = true; n.state = 'ko'; }
+  }
+  for (const pa of parts) { pa.v.y -= 9 * dt; pa.m.position.addScaledVector(pa.v, dt); pa.life -= dt; pa.m.material.opacity = Math.max(0, pa.life); }
+  parts = parts.filter(pa => pa.life > 0 || (scene.remove(pa.m), false));
+  if (F.t > 8 && !F.won) {
+    F.won = true; running = false;
+    const mm = Math.floor(S.t / 60), ss = Math.floor(S.t % 60);
+    $('stats').innerHTML = [['Zeit', `${mm}:${String(ss).padStart(2, '0')} min`], ['K.o. geschlagen', S.ko], ['Alarme', S.alarms], ['Titel', S.alarms === 0 ? 'Meister-Schurke (unentdeckt!)' : S.alarms < 3 ? 'Gerissener Schurke' : 'Lauter Schurke']].map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('');
+    $('win').style.display = 'flex';
+  }
+}
+function flash(x, z) {
+  const l = new THREE.PointLight(0xffaa40, 8, 30); l.position.set(x, 3, z); scene.add(l); setTimeout(() => scene.remove(l), 450);
+  for (let i = 0; i < 26; i++) { const m = new THREE.Mesh(BOX, new THREE.MeshBasicMaterial({ color: [0xffd24a, 0xff7a1a, 0x444444, 0xff3a10][i % 4], transparent: true })); m.scale.setScalar(rnd(0.3, 0.7)); m.position.set(x, 1, z); scene.add(m); parts.push({ m, v: new THREE.Vector3(rnd(-7, 7), rnd(4, 14), rnd(-7, 7)), life: rnd(1, 2.2) }); }
+}
+
+// ================= Start =================
+function start() {
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; }
+  scene.fog.density = 0.032; reset(); running = true; paused = false;
+  for (const id of ['cross', 'prompt', 'comp', 'sus', 'map', 'keys', 'inv']) $(id).style.visibility = '';
+  ['start', 'over', 'win', 'pause'].forEach(i => $(i).style.display = 'none');
+  tryLock();
+}
+$('bstart').addEventListener('click', start); $('bretry').addEventListener('click', start); $('bagain').addEventListener('click', start);
+$('bresume').addEventListener('click', () => pause(false));
+reset();
+frame();
+}
+</script>
+</body>
+</html>
