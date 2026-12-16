@@ -328,12 +328,33 @@ function itemSprite(key, x, y, z, scale = 1.0, unlit = false, ry) {
   g.position.set(x, y, z); world.add(g); return g;
 }
 
+// 3D-Wandfackel: Wandplatte mit Nieten, Halterung, Holzschaft, Metallkorb mit Flamme
+const BRASS = new THREE.MeshLambertMaterial({ color: 0x9a7a3a }), BRASS_D = new THREE.MeshLambertMaterial({ color: 0x5a4a24 });
+const FL1 = new THREE.MeshBasicMaterial({ color: 0xff8a1a }), FL2 = new THREE.MeshBasicMaterial({ color: 0xffd84a }), FL3 = new THREE.MeshBasicMaterial({ color: 0xfff4c0 });
+let flames = [];
+function bx(w, h, d, mat, x, y, z, p) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); p.add(m); return m; }
+function cageAndFlame(p, y0) {
+  for (const [dx, dz] of [[-0.08, -0.08], [0.08, -0.08], [-0.08, 0.08], [0.08, 0.08]]) bx(0.025, 0.28, 0.025, BRASS, dx, y0 + 0.14, dz, p);
+  for (const ry of [y0, y0 + 0.13, y0 + 0.27]) { bx(0.19, 0.03, 0.025, BRASS, 0, ry, -0.085, p); bx(0.19, 0.03, 0.025, BRASS, 0, ry, 0.085, p); bx(0.025, 0.03, 0.19, BRASS, -0.085, ry, 0, p); bx(0.025, 0.03, 0.19, BRASS, 0.085, ry, 0, p); }
+  const f = new THREE.Group(); f.position.set(0, y0 + 0.06, 0); p.add(f);
+  bx(0.13, 0.12, 0.13, FL1, 0, 0.06, 0, f); bx(0.09, 0.16, 0.09, FL2, 0, 0.13, 0, f); bx(0.045, 0.12, 0.045, FL3, 0, 0.21, 0, f);
+  flames.push(f); return f;
+}
 function torch(x, z, y = 2.4, color = 0xffa040, dist = 10, ry = 0, kind = 'wall') {
-  const l = new THREE.PointLight(color, 1.45, dist, 2); l.position.set(x, y, z); scene.add(l); lights.push(l);
+  const l = new THREE.PointLight(color, 1.45, dist, 2); l.position.set(x, y + 0.3, z); scene.add(l); lights.push(l);
   if (kind === 'light') return null;
-  const g = fixedPlanes(TORCH_FRAMES[0], 0.75, 0.75, kind === 'wall' ? ry : undefined, true);
-  g.position.set(x, y - 0.12, z); world.add(g);
-  torchSprites.push(g.userData); return g;
+  const g = new THREE.Group(); g.position.set(x, y - 0.35, z); g.rotation.y = ry; world.add(g);
+  if (kind === 'post') { bx(0.1, 0.06, 0.1, BRASS_D, 0, 0.2, 0, g); g.position.y = y - 0.25; cageAndFlame(g, 0.2); l.position.y = y + 0.1; return g; }
+  // Wandplatte (liegt flach an der Wand, Vorderseite zeigt in +z)
+  bx(0.3, 0.4, 0.04, BRASS_D, 0, 0.05, -0.08, g);
+  for (const [dx, dy] of [[-0.11, 0.21], [0.11, 0.21], [-0.11, -0.11], [0.11, -0.11]]) bx(0.035, 0.035, 0.03, BRASS, dx, dy, -0.05, g);
+  bx(0.04, 0.04, 0.16, BRASS, 0, 0.05, 0.0, g);
+  const pivot = new THREE.Group(); pivot.position.set(0, 0.05, 0.1); pivot.rotation.x = 0.28; g.add(pivot);
+  bx(0.11, 0.06, 0.11, BRASS, 0, 0, 0, pivot);
+  bx(0.075, 0.95, 0.075, lam(T.trunk), 0, 0.12, 0, pivot);
+  bx(0.09, 0.05, 0.09, BRASS, 0, 0.5, 0, pivot); bx(0.1, 0.07, 0.1, BRASS, 0, -0.37, 0, pivot);
+  cageAndFlame(pivot, 0.58);
+  g.userData.pivot = pivot; return g;
 }
 
 // Block types rendered as dedicated 16-bit item sprites (instead of ugly solid cubes)
@@ -341,7 +362,7 @@ const SPRITE_BLOCKS = { barrel: 'fass', crate: 'kiste', lectern: 'lesepult', lev
 
 function buildWorld() {
   scene.remove(world); world = new THREE.Group(); scene.add(world); inst = []; secretMeshes = [];
-  for (const l of lights) scene.remove(l); lights = []; torchSprites = [];
+  for (const l of lights) scene.remove(l); lights = []; torchSprites = []; flames = [];
   lairPoisonSprite = null; lairTntSprite = null;
   const byMat = {}, push = (m, x, y, z, fly) => (byMat[m] = byMat[m] || []).push([x, y, z, fly]);
   const FLY = ['wall', 'wallMoss', 'tower', 'pwall', 'shelf', 'red', 'gold', 'ceil', 'beam', 'leaves', 'trunk', 'table'];
@@ -398,8 +419,7 @@ function buildWorld() {
 
   for (const s of SPOTS) { const ring = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.46, 12), new THREE.MeshBasicMaterial({ color: 0xff3030, transparent: true, opacity: 0.8, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.set(s.x + .5, 0.03, s.z + .5); world.add(ring); s.ring = ring; s.block = null; }
   const H = Math.PI / 2;
-  for (const [x, z, ry] of [[31, 21.1, 0], [36, 21.1, 0], [29.5, 43.9, Math.PI], [35.5, 43.9, Math.PI], [45.5, 4.1, 0], [20.5, 5.1, 0], [27.1, 15, H], [41.9, 10, -H], [33.5, 19.9, Math.PI], [49, 13.1, 0], [56.9, 16, -H], [15.1, 9, H], [8.1, 10, H], [8.1, 16, H]]) torch(x, z, 2.4, 0xffa040, 10, ry);
-  secretTorch = world.children.find(o => o.isGroup && Math.abs(o.position.x - 15.1) < 0.01 && Math.abs(o.position.z - 9) < 0.01) || null;
+  for (const [x, z, ry] of [[31, 21.1, 0], [36, 21.1, 0], [29.5, 43.9, Math.PI], [35.5, 43.9, Math.PI], [45.5, 4.1, 0], [20.5, 5.1, 0], [27.1, 15, H], [41.9, 10, -H], [33.5, 19.9, Math.PI], [49, 13.1, 0], [56.9, 16, -H], [15.1, 9, H], [8.1, 10, H], [8.1, 16, H]]) { const t = torch(x, z, 2.4, 0xffa040, 10, ry); if (x === 15.1 && z === 9) secretTorch = t; }
   cellDoor = new THREE.Group(); for (let y = 0; y < 3; y++) { const m = new THREE.Mesh(BOX, MAT.bars); m.position.set(10.5, y + .5, 17.5); cellDoor.add(m); } world.add(cellDoor); cellDoor.visible = cellClosed;
   for (const [x, z] of [[12, 30], [50, 30], [20, 38], [58, 6], [8, 26], [40, 40]]) { torch(x + 0.5, z + 0.5, 1.9, 0xffa040, 10, 0, 'post'); const p = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.7, 0.14), lam(T.trunk)); p.position.set(x + 0.5, 0.85, z + 0.5); world.add(p); }
   torch(9, 12.8, 1.0, 0xff4a10, 9, 0, 'light'); torch(12.5, 10, 2.6, 0xb04cff, 8, 0, 'light'); torch(10, 17.5, 2.4, 0x6a4cff, 6, 0, 'light');
@@ -883,8 +903,9 @@ function draw(dt) {
     for (let i = 0; i < torchSprites.length; i++) {
       torchSprites[i].mat.map = TORCH_FRAMES[(af + i) % 4];
     }
-    if (secretTorch) { const m = secretTorch.children[0]; m.rotation.z += ((doorOpen ? 0.75 : 0) - m.rotation.z) * 0.25; }
   }
+  if (secretTorch) { const pv = secretTorch.userData.pivot; pv.rotation.x += ((doorOpen ? 1.15 : 0.28) - pv.rotation.x) * Math.min(1, dt * 6); }
+    for (let i = 0; i < flames.length; i++) { const f = flames[i]; f.scale.set(1 + Math.sin(t * 17 + i) * 0.12, 1 + Math.sin(t * 11 + i * 2.3) * 0.22, 1 + Math.cos(t * 13 + i) * 0.12); }
 
   for (const n of npcs) {
     const g = n.m.g;
