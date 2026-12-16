@@ -68,14 +68,14 @@ button{font:inherit;cursor:pointer}
 </style>
 <div id="game">
   <div id="vig"></div>
-  <div id="egoWrap"><img id="egoCarry" alt=""><img id="egoHand" alt=""></div>
+  <div id="egoWrap" style="display:none"><img id="egoCarry" alt=""><img id="egoHand" alt=""></div>
   <div id="cross"></div><div id="prompt"></div><div id="msg"></div><div id="lock">Klick ins Bild, um die Maus einzufangen</div>
   <div class="hud" id="goals"><h3>Ziele heute Nacht</h3><ul id="glist"></ul><small id="tip"></small></div>
   <div class="hud" id="comp"><span id="arrow">↑</span> <b id="ctarget"></b> <span id="cdist"></span></div>
   <div class="hud" id="sus"><div id="state">Niemand ahnt etwas</div><div class="bar"><div class="fill" id="sfill"></div></div></div>
   <div class="hud" id="map"><canvas id="mini" width="192" height="144"></canvas></div>
   <div class="hud" id="inv"><h3>Graf Rabenschwarz</h3><div id="invtxt"></div></div>
-  <div class="hud" id="keys"><b>Maus</b> umschauen · <b>WASD</b> gehen · <b>Shift</b> schleichen · <b>E</b> benutzen · <b>F</b> k.o. schlagen · <b>G</b> tragen/ablegen · <b>M</b> Karte · <b>Esc</b> Pause</div>
+  <div class="hud" id="keys"><b>Maus</b> umschauen · <b>WASD</b> gehen · <b>Shift</b> schleichen · <b>E</b> benutzen · <b>F</b> k.o. schlagen · <b>G</b> tragen/ablegen · <b>R</b> anwerben · <b>M</b> Karte · <b>Esc</b> Pause</div>
   <div id="touch"><div id="joy"><i></i></div>
     <div class="b" id="tE" style="right:24px;bottom:170px">E</div><div class="b" id="tF" style="right:100px;bottom:120px">F</div>
     <div class="b" id="tG" style="right:24px;bottom:94px">G</div><div class="b" id="tS" style="right:100px;bottom:196px;font-size:13px">Leise</div></div>
@@ -88,7 +88,7 @@ button{font:inherit;cursor:pointer}
     <p>Solange du dich benimmst, lassen dich alle in Ruhe. Aber wenn jemand sieht, wie du jemanden k.o. schlägst, eine Person herumträgst, TNT legst oder Gift ins Essen kippst, schlagen sie Alarm. In Küche und Kaserne darfst du als Graf nicht hinein – außer du bist verkleidet.</p>
     <h2>Niemand vergisst</h2>
     <p>Wer dich bei etwas Bösem sieht, merkt sich dein Aussehen. Wer k.o. geschlagen wird, wacht nach etwa einer Minute wieder auf und verrät, wer es war. Zieh die Kleider deiner Opfer an, um unerkannt zu bleiben – und sperr Gefangene in den Kerker deines Verstecks. Dein Versteck öffnest du mit der Fackel neben der Bücherwand.</p>
-    <div class="k"><b>Maus</b><span>umschauen (ins Bild klicken)</span><b>WASD</b><span>gehen</span><b>Shift</b><span>schleichen</span><b>E</b><span>benutzen, nehmen, verkleiden</span><b>F</b><span>k.o. schlagen</span><b>G</b><span>k.o. Person tragen / ablegen</span><b>M</b><span>Karte an/aus</span></div>
+    <div class="k"><b>Maus</b><span>umschauen (ins Bild klicken)</span><b>WASD</b><span>gehen</span><b>Shift</b><span>schleichen</span><b>E</b><span>benutzen, nehmen, verkleiden</span><b>F</b><span>k.o. schlagen</span><b>G</b><span>k.o. Person tragen / ablegen</span><b>R</b><span>mit Gold anwerben (aber Komplizen können dich verpfeifen!)</span><b>M</b><span>Karte an/aus</span></div>
     <button class="go" id="bstart">Spiel starten</button>
   </div></div>
   <div class="ov" id="pause"><div class="card"><h1>Pause</h1><p>Graf Rabenschwarz wartet im Schatten…</p><button class="go" id="bresume">Weiterspielen</button></div></div>
@@ -250,9 +250,9 @@ function buildMap() {
   // Kueche
   fill(44, 4, 47, 4, 'stove', 1); fill(49, 7, 52, 7, 'table', 1); fill(55, 4, 56, 5, 'barrel', 1); blk(43, 10, 'barrel', 1); fill(53, 10, 56, 11, 'crate', 1);
   // Kaserne
-  for (const x of [44, 46, 48, 52, 54]) blk(x, 14, 'bed', 1); fill(55, 18, 56, 19, 'crate', 1); blk(44, 19, 'barrel', 1);
+  for (const x of [44, 46, 48, 52, 54]) { blk(x, 14, 'bed', 1); blk(x, 13, 'bedx', 1); } fill(55, 18, 56, 19, 'crate', 1); blk(44, 19, 'barrel', 1);
   // Versteck
-  blk(8, 5, 'brew', 1); blk(12, 5, 'tnt', 1); blk(8, 18, 'lever', 1); blk(13, 9, 'lectern', 1); blk(10, 5, 'map', 2);
+  blk(8, 5, 'brew', 1); blk(8, 11, 'ethrone', 1); blk(12, 5, 'tnt', 1); blk(8, 18, 'lever', 1);  blk(10, 5, 'map', 2);
   for (const [x, z] of [[8, 12], [9, 12], [8, 13], [9, 13], [10, 13]]) { C(x, z).f = 'lava'; C(x, z).lava = true; }
   for (let z = CELL.z1; z <= CELL.z2; z++) blk(10, z, 'bars', 3); for (let x = 10; x <= 13; x++) blk(x, 15, 'bars', 3); clear(10, 17, 10, 17);
   blk(12, 8, 'red', 2);
@@ -333,8 +333,24 @@ function itemSprite(key, x, y, z, scale = 1.0, unlit = false, ry) {
 // 3D-Wandfackel: Wandplatte mit Nieten, Halterung, Holzschaft, Metallkorb mit Flamme
 const BRASS = new THREE.MeshLambertMaterial({ color: 0x9a7a3a }), BRASS_D = new THREE.MeshLambertMaterial({ color: 0x5a4a24 });
 const FL1 = new THREE.MeshBasicMaterial({ color: 0xff8a1a }), FL2 = new THREE.MeshBasicMaterial({ color: 0xffd84a }), FL3 = new THREE.MeshBasicMaterial({ color: 0xfff4c0 });
-let flames = [], TRUNK_M = null;
+let flames = [], TRUNK_M = null, lairLever = null;
 function bx(w, h, d, mat, x, y, z, p) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.userData.bake = 1; p.add(m); return m; }
+// Tisch: Platte + Beine nur an den Ecken des ganzen Tisches
+function tableCell(p, x, z) {
+  const W = mt(MT.wood), WD = mt(MT.woodD), T_ = (a, b) => C(a, b) && C(a, b).b === 'table', g = new THREE.Group(); g.position.set(x + .5, 0, z + .5); p.add(g);
+  bx(1.0, 0.07, 1.0, W, 0, 0.965, 0, g);
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) if (!T_(x + sx, z) && !T_(x, z + sz)) bx(0.09, 0.93, 0.09, WD, sx * 0.42, 0.465, sz * 0.42, g);
+  if (!T_(x - 1, z)) bx(0.05, 0.1, 1.0, WD, -0.45, 0.88, 0, g); if (!T_(x + 1, z)) bx(0.05, 0.1, 1.0, WD, 0.45, 0.88, 0, g);
+  if (!T_(x, z - 1)) bx(1.0, 0.1, 0.05, WD, 0, 0.88, -0.45, g); if (!T_(x, z + 1)) bx(1.0, 0.1, 0.05, WD, 0, 0.88, 0.45, g);
+  g.traverse(o => { if (o.isMesh) o.userData.bake = 1; });
+}
+// Echte Gitterstaebe (man sieht hindurch)
+function barsCell(p, cx, cz, alongX) {
+  const IRN = mm(0x3a3a44), g = new THREE.Group(); g.position.set(cx, 0, cz); if (alongX) g.rotation.y = Math.PI / 2; p.add(g);
+  for (let i = 0; i < 5; i++) cyl(0.028, 0.028, 3, 6, IRN, 0, 1.5, -0.4 + i * 0.2, g);
+  for (const y of [0.08, 1.5, 2.92]) bx(0.06, 0.06, 1.0, IRN, 0, y, 0, g);
+  g.traverse(o => { if (o.isMesh) o.userData.bake = 1; }); return g;
+}
 // Viele kleine Teile -> wenige grosse Meshes (eins pro Material), damit es fluessig laeuft
 function bakeStatic(root) {
   root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
@@ -445,6 +461,36 @@ const MODELS = {
     for (const [y, r] of [[0.08, 0.322], [0.28, 0.372], [0.62, 0.372], [0.82, 0.322]]) cyl(r, r, 0.045, 16, I, 0, y, 0, g);
     cyl(0.29, 0.29, 0.02, 16, L, 0, 0.895, 0, g); cyl(0.29, 0.29, 0.02, 16, L, 0, 0.005, 0, g);
   },
+  stuhl(g) {
+    const W = mt(MT.wood), WD = mt(MT.woodD);
+    bx(0.46, 0.06, 0.44, W, 0, 0.47, 0, g); bx(0.4, 0.04, 0.38, mm(0x8a1a2a), 0, 0.515, 0.01, g);
+    for (const [x, z] of [[-0.19, -0.18], [0.19, -0.18], [-0.19, 0.18], [0.19, 0.18]]) bx(0.05, 0.46, 0.05, WD, x, 0.23, z, g);
+    for (const x of [-0.19, 0.19]) bx(0.05, 0.62, 0.05, WD, x, 0.8, -0.2, g);
+    bx(0.42, 0.08, 0.04, W, 0, 1.06, -0.2, g); bx(0.42, 0.06, 0.03, W, 0, 0.82, -0.2, g); bx(0.06, 0.24, 0.03, W, 0, 0.94, -0.2, g);
+  },
+  bett(g) {
+    const W = mt(MT.wood), WD = mt(MT.woodD), MA = mm(0xe8dcc0), BL = mm(0x2a4a8a), WH = mm(0xf4f0e8);
+    for (const s of [-1, 1]) { bx(0.06, 0.18, 1.86, W, s * 0.45, 0.3, 0, g); bx(0.08, s < 0 ? 1.0 : 1.0, 0.08, WD, s * 0.45, 0.5, -0.93, g); bx(0.08, 0.6, 0.08, WD, s * 0.45, 0.3, 0.93, g);
+      const k = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), WD); k.position.set(s * 0.45, 1.04, -0.93); g.add(k); }
+    bx(0.84, 0.5, 0.05, W, 0, 0.72, -0.93, g); bx(0.84, 0.26, 0.05, W, 0, 0.42, 0.93, g);
+    bx(0.84, 0.16, 1.8, MA, 0, 0.45, 0, g);
+    bx(0.88, 0.07, 1.25, BL, 0, 0.55, 0.3, g); bx(0.88, 0.075, 0.16, WH, 0, 0.555, -0.3, g);
+    for (const s of [-1, 1]) bx(0.02, 0.2, 1.25, BL, s * 0.445, 0.46, 0.3, g);
+    bx(0.52, 0.11, 0.3, WH, 0, 0.58, -0.7, g);
+  },
+  schurkenthron(g) {
+    const OB = mm(0x1a1420), IRN = mm(0x2c2a32), PU = mm(0x5a1a7a), BONE = mm(0xe8e0c8), GEM = new THREE.MeshBasicMaterial({ color: 0x5aff6a }), RD = new THREE.MeshBasicMaterial({ color: 0xff3020 });
+    bx(1.5, 0.12, 1.3, OB, 0, 0.06, 0.1, g); bx(1.25, 0.12, 1.05, IRN, 0, 0.18, 0.05, g);
+    bx(1.0, 0.42, 0.8, OB, 0, 0.45, 0, g); bx(0.9, 0.1, 0.72, PU, 0, 0.71, 0.03, g);
+    bx(1.0, 1.7, 0.16, OB, 0, 1.4, -0.36, g); bx(0.74, 1.35, 0.04, PU, 0, 1.33, -0.27, g);
+    for (const [x, h] of [[-0.42, 0.55], [-0.21, 0.75], [0, 0.95], [0.21, 0.75], [0.42, 0.55]]) { const sp = new THREE.Mesh(new THREE.ConeGeometry(0.07, h, 4), IRN); sp.position.set(x, 2.25 + h / 2, -0.36); g.add(sp); }
+    for (const s of [-1, 1]) { bx(0.16, 0.34, 0.8, OB, s * 0.5, 0.88, 0, g); bx(0.2, 0.05, 0.84, IRN, s * 0.5, 1.07, 0, g);
+      const sk = new THREE.Group(); sk.position.set(s * 0.5, 1.2, 0.36); g.add(sk); bx(0.16, 0.14, 0.15, BONE, 0, 0, 0, sk); bx(0.1, 0.05, 0.08, BONE, 0, -0.09, 0.02, sk);
+      for (const e of [-1, 1]) bx(0.04, 0.04, 0.01, RD, e * 0.035, 0.01, 0.077, sk); }
+    const top = new THREE.Group(); top.position.set(0, 2.12, -0.26); g.add(top); bx(0.26, 0.24, 0.22, BONE, 0, 0, 0, top); bx(0.16, 0.08, 0.14, BONE, 0, -0.15, 0.03, top);
+    for (const e of [-1, 1]) { bx(0.06, 0.06, 0.01, RD, e * 0.06, 0.02, 0.112, top); const h = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.3, 5), BONE); h.position.set(e * 0.17, 0.18, 0); h.rotation.z = -e * 0.6; top.add(h); }
+    for (const [x, y] of [[-0.3, 1.75], [0.3, 1.75], [0, 1.45], [-0.3, 0.95], [0.3, 0.95]]) bx(0.08, 0.08, 0.03, GEM, x, y, -0.245, g);
+  },
   kiste(g) { const C = mt(MT.crate); bx(0.88, 0.88, 0.88, C, 0, 0.44, 0, g); },
   tnt(g) {
     const s = mt(MT.tnt), tp = mt(MT.tntTop); const m = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 0.8), [s, s, tp, tp, s, s]); m.position.y = 0.4; g.add(m);
@@ -523,10 +569,15 @@ function buildWorld() {
     const c = C(x, z); push(c.f === 'flowers' ? 'flowers' : c.f, x + .5, -.5, z + .5, false);
     if (c.secret || !c.b) continue;
     if (SPRITE_BLOCKS[c.b]) {
-      const sp = itemSprite(SPRITE_BLOCKS[c.b], x + .5, 0.56, z + .5, 1.15, false, (c.b === 'lectern' && x === 13 && z === 9) ? -Math.PI / 2 : undefined);
+      const sp = itemSprite(SPRITE_BLOCKS[c.b], x + .5, 0.56, z + .5, 1.15);
       if (c.b === 'tnt' && x === 12 && z === 5) { lairTntSprite = sp; sp.userData.dyn = 1; }
       continue;
     }
+    if (c.b === 'bedx') continue;
+    if (c.b === 'bed') { itemSprite('bett', x + .5, 0.5, z, 1.0); continue; }
+    if (c.b === 'table') { tableCell(world, x, z); continue; }
+    if (c.b === 'bars') { const ax = C(x - 1, z).b === 'bars' || C(x + 1, z).b === 'bars'; barsCell(world, x + .5, z + .5, ax); continue; }
+    if (c.b === 'ethrone') { itemSprite('schurkenthron', x + .6, 1.1, z + .5, 2.2, false, Math.PI / 2); continue; }
     if (c.b === 'brew') {
       push('dark', x + .5, 0.5, z + .5, false);
       lairPoisonSprite = itemSprite('giftflasche', x + .5, 1.42, z + .5, 0.85); lairPoisonSprite.userData.dyn = 1;
@@ -560,7 +611,9 @@ function buildWorld() {
   wellWater.rotation.x = -Math.PI / 2; wellWater.position.set(21.0, 1.02, 31.0); world.add(wellWater);
 
   // Decorative Teil 4 16-bit props enhancing key castle rooms (pure visual, zero collision change)
-  itemSprite('thron', 34.0, 1.1, 5.45, 2.2, false, 0);
+  itemSprite('thron', 33.5, 1.1, 5.3, 2.2, false, 0);
+  // Stuehle an den Tischen (Lehne zeigt vom Tisch weg)
+  for (const [x, z, ry] of [[32.5, 8.25, Math.PI], [34.5, 8.25, Math.PI], [35.5, 8.25, Math.PI], [49.5, 8.25, Math.PI], [51.5, 8.25, Math.PI], [21.5, 13.25, Math.PI], [22.5, 13.25, Math.PI], [21.5, 10.75, 0], [22.5, 10.75, 0]]) itemSprite('stuhl', x, 0.5, z, 1.0, false, ry);
   itemSprite('kerzenleuchter', 32.3, 1.45, 7.5, 0.9);
   itemSprite('kerzenleuchter', 35.7, 1.45, 7.5, 0.9);
   itemSprite('kerzenleuchter', 22.0, 1.45, 12.0, 0.9);
@@ -573,7 +626,15 @@ function buildWorld() {
   for (const s of SPOTS) { const ring = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.46, 12), new THREE.MeshBasicMaterial({ color: 0xff3030, transparent: true, opacity: 0.8, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; ring.position.set(s.x + .5, 0.03, s.z + .5); world.add(ring); s.ring = ring; s.block = null; }
   const H = Math.PI / 2;
   for (const [x, z, ry] of [[31, 21.1, 0], [36, 21.1, 0], [29.5, 43.9, Math.PI], [35.5, 43.9, Math.PI], [45.5, 4.1, 0], [20.5, 5.1, 0], [27.1, 15, H], [41.9, 10, -H], [33.5, 19.9, Math.PI], [49, 13.1, 0], [56.9, 16, -H], [15.1, 9, H], [8.1, 10, H], [8.1, 16, H]]) { const t = torch(x, z, 2.4, 0xffa040, 10, ry); if (x === 15.1 && z === 9) { secretTorch = t; t.userData.pivot.userData.dyn = 1; } }
-  cellDoor = new THREE.Group(); for (let y = 0; y < 3; y++) { const m = new THREE.Mesh(BOX, MAT.bars); m.position.set(10.5, y + .5, 17.5); cellDoor.add(m); } world.add(cellDoor); cellDoor.visible = cellClosed;
+  cellDoor = new THREE.Group(); cellDoor.userData.dyn = 1; { const d = barsCell(cellDoor, 10.5, 17.5, false); const lk = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.16, 0.14), mm(0xb08a30)); lk.position.set(0, 1.2, 0.0); d.add(lk); } world.add(cellDoor); cellDoor.visible = cellClosed;
+  // Wandhebel im Versteck (oeffnet/schliesst die Geheimtuer von innen)
+  { const h = new THREE.Group(); h.position.set(13.97, 1.25, 10.5); h.rotation.y = -Math.PI / 2; world.add(h);
+    const ST = mm(0x4a4652), IR = mm(0x2a2a30);
+    bx(0.34, 0.5, 0.08, ST, 0, 0, 0.04, h); for (const [x, y] of [[-0.12, 0.19], [0.12, 0.19], [-0.12, -0.19], [0.12, -0.19]]) bx(0.04, 0.04, 0.03, IR, x, y, 0.09, h);
+    bx(0.08, 0.3, 0.06, IR, 0, 0, 0.1, h);
+    const arm = new THREE.Group(); arm.position.set(0, 0, 0.12); arm.userData.dyn = 1; h.add(arm);
+    bx(0.05, 0.34, 0.05, mt(MT.woodD), 0, 0.17, 0, arm); const kn = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 8), mm(0xb02020)); kn.position.y = 0.36; arm.add(kn);
+    lairLever = arm; }
   bakeStatic(world);
   for (const [x, z] of [[12, 30], [50, 30], [20, 38], [58, 6], [8, 26], [40, 40]]) { torch(x + 0.5, z + 0.5, 1.9, 0xffa040, 10, 0, 'post'); const p = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.7, 0.14), lam(T.trunk)); p.position.set(x + 0.5, 0.85, z + 0.5); world.add(p); }
   torch(9, 12.8, 1.0, 0xff4a10, 9, 0, 'light'); torch(12.5, 10, 2.6, 0xb04cff, 8, 0, 'light'); torch(10, 17.5, 2.4, 0x6a4cff, 6, 0, 'light');
@@ -592,31 +653,92 @@ for (const k in CHAR_FILE) {
 const CHAR_GEO = new THREE.PlaneGeometry(1.42, 2.13);
 const KO_GEO = new THREE.PlaneGeometry(1.65, 1.10);
 
-function makeChar(look) {
-  const g = new THREE.Group();
-  const sheetTex = new THREE.Texture(CHAR_IMG[look]);
-  sheetTex.magFilter = THREE.NearestFilter;
-  sheetTex.minFilter = THREE.NearestFilter;
-  sheetTex.generateMipmaps = false;
-  sheetTex.repeat.set(0.25, 0.25);
-  sheetTex.offset.set(0, 0.75);
-  if (CHAR_IMG[look].complete) sheetTex.needsUpdate = true;
-  else CHAR_IMG[look].addEventListener('load', () => { sheetTex.needsUpdate = true; });
-
-  const standMat = new THREE.MeshLambertMaterial({ map: sheetTex, transparent: true, alphaTest: 0.45, side: THREE.DoubleSide });
-  const standMesh = new THREE.Mesh(CHAR_GEO, standMat);
-  standMesh.position.y = 1.065;
-  g.add(standMesh);
-
-  const koMat = new THREE.MeshLambertMaterial({ map: CHAR_KO_TEX[look], transparent: true, alphaTest: 0.45, side: THREE.DoubleSide });
-  const koMesh = new THREE.Mesh(KO_GEO, koMat);
-  koMesh.position.y = 0.55;
-  koMesh.visible = false;
-  g.add(koMesh);
-
-  scene.add(g);
-  return { g, standMesh, koMesh, sheetTex, standMat, koMat };
+// ===== Echte 3D-Figuren (Kopf, Koerper, Arme, Beine – mit Lauf-Animation) =====
+const LOOKS = {
+  graf:     { skin: 0xe8c8a8, shirt: 0x2a1a3a, pants: 0x1c1424, shoes: 0x111111, hair: 0x141414, cape: 0x3a0c24, capeIn: 0x9a1a2a, face: 'graf' },
+  guard:    { skin: 0xeec09a, shirt: 0x9aa2ae, pants: 0x3a3f6a, shoes: 0x2a2a2a, hair: 0x5a3a1a, tabard: 0x2a4a9a, helmet: 1, spear: 1, face: 'guard' },
+  cook:     { skin: 0xf0c4a0, shirt: 0xf2f0e8, pants: 0x6a6a70, shoes: 0x3a2a1a, hair: 0x8a5a2a, apron: 0xffffff, toque: 1, face: 'cook', belly: 1 },
+  king:     { skin: 0xf0c8a8, shirt: 0x9a1c24, pants: 0x6a1018, shoes: 0x3a1a10, hair: 0xe0e0e0, cape: 0xb01a2a, capeIn: 0xf4f0e8, crown: 1, face: 'king' },
+  princess: { skin: 0xf6d2b8, shirt: 0xe87ab0, pants: 0xe87ab0, shoes: 0xc04a8a, hair: 0xe8c040, dress: 0xe87ab0, tiara: 1, long: 1, face: 'girl' },
+  maid:     { skin: 0xf0c8a8, shirt: 0x3a5a9a, pants: 0x3a5a9a, shoes: 0x2a1a10, hair: 0x7a4a2a, dress: 0x3a5a9a, apron: 0xffffff, bonnet: 1, face: 'girl' },
+};
+const GEO = {};
+function boxG(w, h, d) { const k = w + ',' + h + ',' + d; return GEO[k] || (GEO[k] = new THREE.BoxGeometry(w, h, d)); }
+function cylG(a, b, h, s) { const k = 'c' + a + ',' + b + ',' + h + ',' + s; return GEO[k] || (GEO[k] = new THREE.CylinderGeometry(a, b, h, s)); }
+function pc(geo, mat, x, y, z, p) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); p.add(m); return m; }
+const FACE_T = {};
+function faceTex(kind, skin) {
+  const k = kind + skin; if (FACE_T[k]) return FACE_T[k];
+  return FACE_T[k] = cTex(64, 64, (g, w, h) => {
+    g.fillStyle = '#' + skin.toString(16).padStart(6, '0'); g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(220,120,110,.35)'; g.fillRect(10, 38, 10, 6); g.fillRect(44, 38, 10, 6);
+    const eye = (x) => { g.fillStyle = '#fff'; g.fillRect(x, 26, 12, 9); g.fillStyle = kind === 'graf' ? '#7a1020' : '#2a4a8a'; g.fillRect(x + 4, 27, 6, 7); g.fillStyle = '#111'; g.fillRect(x + 6, 29, 3, 4); };
+    eye(13); eye(39);
+    g.fillStyle = kind === 'girl' ? '#5a3010' : '#222';
+    if (kind === 'graf') { g.fillRect(10, 18, 16, 4); g.fillRect(38, 18, 16, 4); g.fillRect(22, 21, 6, 3); g.fillRect(36, 21, 6, 3); }
+    else g.fillRect(12, 20, 14, 3), g.fillRect(38, 20, 14, 3);
+    g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(29, 32, 6, 10);
+    if (kind === 'graf') { g.fillStyle = '#141414'; g.fillRect(18, 44, 28, 4); g.fillRect(14, 46, 6, 5); g.fillRect(44, 46, 6, 5); g.fillStyle = '#5a1a1a'; g.fillRect(24, 51, 16, 3); }
+    else if (kind === 'king') { g.fillStyle = '#ececec'; g.fillRect(8, 42, 48, 22); g.fillRect(14, 40, 36, 4); g.fillStyle = '#7a2a2a'; g.fillRect(24, 46, 16, 3); }
+    else if (kind === 'cook') { g.fillStyle = '#5a3010'; g.fillRect(16, 43, 32, 5); g.fillStyle = '#8a2a2a'; g.fillRect(24, 50, 16, 4); }
+    else if (kind === 'girl') { g.fillStyle = '#c04060'; g.fillRect(26, 48, 12, 4); g.fillStyle = '#222'; g.fillRect(12, 24, 2, 3); g.fillRect(50, 24, 2, 3); }
+    else { g.fillStyle = '#6a2a2a'; g.fillRect(24, 49, 16, 3); }
+  });
 }
+function makeChar3D(look, opt = {}) {
+  const L = LOOKS[look], lm = (c) => new THREE.MeshLambertMaterial({ color: c });
+  const M = { skin: lm(L.skin), shirt: lm(L.shirt), pants: lm(L.pants), shoes: lm(L.shoes), hair: lm(L.hair) };
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+  const outfit = new THREE.Group(); body.add(outfit);
+  // Beine
+  const legs = [];
+  for (const s of [-1, 1]) { const lg = new THREE.Group(); lg.position.set(s * 0.11, 0.8, 0); body.add(lg); pc(boxG(0.18, 0.66, 0.2), M.pants, 0, -0.37, 0, lg); pc(boxG(0.2, 0.14, 0.28), M.shoes, 0, -0.73, 0.04, lg); legs.push(lg); }
+  // Koerper
+  const torso = pc(boxG(0.46, 0.62, 0.26), M.shirt, 0, 1.11, 0, body);
+  if (L.belly) pc(boxG(0.4, 0.34, 0.1), M.shirt, 0, 1.02, 0.15, body);
+  pc(boxG(0.48, 0.07, 0.28), lm(0x3a2412), 0, 0.84, 0, outfit); pc(boxG(0.08, 0.06, 0.02), lm(0xd8b040), 0, 0.84, 0.145, outfit);
+  // Kopf
+  const head = new THREE.Group(); head.position.set(0, 1.42, 0); body.add(head);
+  const sk = M.skin, ft = new THREE.MeshLambertMaterial({ map: faceTex(L.face, L.skin) });
+  M.face = ft;
+  pc(boxG(0.36, 0.36, 0.34), [sk, sk, sk, sk, ft, sk], 0, 0.2, 0, head);
+  pc(boxG(0.38, 0.1, 0.36), M.hair, 0, 0.4, 0, head); pc(boxG(0.38, 0.26, 0.08), M.hair, 0, 0.28, -0.15, head);
+  if (L.long) { pc(boxG(0.4, 0.5, 0.1), M.hair, 0, 0.12, -0.17, head); for (const s of [-1, 1]) pc(boxG(0.06, 0.34, 0.3), M.hair, s * 0.2, 0.2, -0.02, head); }
+  // Arme
+  const arms = [];
+  for (const s of [-1, 1]) { const a = new THREE.Group(); a.position.set(s * 0.3, 1.38, 0); body.add(a); pc(boxG(0.14, 0.5, 0.16), M.shirt, 0, -0.22, 0, a); pc(boxG(0.12, 0.12, 0.13), M.skin, 0, -0.52, 0, a); arms.push(a); }
+  // Kleidung je Rolle
+  if (L.dress) { const sk2 = pc(cylG(0.25, 0.44, 0.78, 10), lm(L.dress), 0, 0.42, 0, outfit); }
+  if (L.apron) pc(boxG(0.36, L.dress ? 0.66 : 0.7, 0.02), lm(L.apron), 0, L.dress ? 0.55 : 0.82, L.dress ? 0.3 : 0.14, outfit);
+  if (L.cape) { pc(boxG(0.56, 1.25, 0.05), lm(L.cape), 0, 0.82, -0.17, outfit); pc(boxG(0.5, 1.15, 0.02), lm(L.capeIn), 0, 0.84, -0.14, outfit); pc(boxG(0.6, 0.1, 0.34), lm(L.capeIn), 0, 1.42, 0, outfit); }
+  if (L.tabard) { pc(boxG(0.36, 0.78, 0.02), lm(L.tabard), 0, 0.98, 0.14, outfit); pc(boxG(0.12, 0.12, 0.01), lm(0xe8c840), 0, 1.15, 0.155, outfit); for (const s of [-1, 1]) pc(boxG(0.2, 0.12, 0.22), lm(0x7a828e), s * 0.3, 1.42, 0, outfit); }
+  if (L.helmet) { const hm = lm(0xa8b0bc); pc(boxG(0.4, 0.2, 0.38), hm, 0, 1.86, 0, outfit); pc(boxG(0.44, 0.03, 0.42), hm, 0, 1.76, 0, outfit); pc(boxG(0.04, 0.12, 0.3), lm(0xb02020), 0, 2.0, -0.02, outfit); }
+  if (L.spear) { const sp = new THREE.Group(); sp.position.set(0, -0.5, 0.06); arms[1].add(sp); pc(cylG(0.022, 0.022, 2.1, 6), lm(0x6a4424), 0, 0.5, 0, sp); pc(new THREE.ConeGeometry(0.05, 0.22, 4), lm(0xd8dde6), 0, 1.65, 0, sp); outfit.userData.spear = sp; }
+  if (L.toque) { const w = lm(0xffffff); pc(cylG(0.17, 0.17, 0.12, 10), w, 0, 1.88, 0, outfit); pc(cylG(0.23, 0.16, 0.2, 10), w, 0, 2.03, 0, outfit); }
+  if (L.bonnet) pc(boxG(0.4, 0.12, 0.38), lm(0xffffff), 0, 1.86, -0.01, outfit);
+  if (L.crown || L.tiara) {
+    const gm = lm(0xe8b830), big = !!L.crown;
+    pc(boxG(big ? 0.4 : 0.34, big ? 0.08 : 0.04, big ? 0.38 : 0.04), gm, 0, big ? 1.88 : 1.85, big ? 0 : 0.16, outfit);
+    if (big) for (const [x, z] of [[-0.16, 0.16], [0, 0.16], [0.16, 0.16], [-0.16, -0.16], [0.16, -0.16]]) pc(boxG(0.06, 0.1, 0.06), gm, x, 1.96, z, outfit);
+    pc(boxG(0.06, 0.06, 0.02), lm(big ? 0xc02030 : 0x4ab0f0), 0, big ? 1.89 : 1.9, big ? 0.2 : 0.17, outfit);
+  }
+  const strip = lm(0xe8e0cc);
+  return { g, body, legs, arms, head, outfit, M, L, strip, stripped: false, poisoned: false };
+}
+function charPose(m, st) {
+  // st: { down, sleep, sit, walk, moving, stripped, poisoned }
+  if (st.stripped && !m.stripped) { m.stripped = true; m.outfit.visible = false; m.M.shirt.color.setHex(0xe8e0cc); m.M.pants.color.setHex(0xd8ccb4); }
+  if (st.poisoned !== m.poisoned) { m.poisoned = st.poisoned; m.M.skin.color.setHex(st.poisoned ? 0x9ad07a : m.L.skin); m.M.face.color.setHex(st.poisoned ? 0xa8e090 : 0xffffff); }
+  const b = m.body;
+  if (st.down) { b.rotation.set(-Math.PI / 2, 0, 0); b.position.set(0, 0.15, 0.85); for (const l of m.legs) l.rotation.x = 0; m.arms[0].rotation.set(0, 0, -0.25); m.arms[1].rotation.set(0, 0, 0.25); m.head.rotation.set(0, 0, 0.3); return; }
+  b.rotation.set(0, 0, 0); m.head.rotation.set(0, 0, 0);
+  if (st.sit) { b.position.set(0, -0.12, 0); for (const l of m.legs) l.rotation.x = -1.45; m.arms[0].rotation.set(-0.5, 0, 0); m.arms[1].rotation.set(-0.5, 0, 0); return; }
+  b.position.set(0, st.moving ? Math.abs(Math.sin(st.walk)) * 0.04 : 0, 0);
+  const a = st.moving ? Math.sin(st.walk) * 0.6 : 0;
+  m.legs[0].rotation.x = a; m.legs[1].rotation.x = -a; m.arms[0].rotation.set(-a * 0.8, 0, 0); m.arms[1].rotation.set(m.outfit.userData.spear ? -0.15 : a * 0.8, 0, 0);
+}
+
+function makeChar(look) { const m = makeChar3D(look); scene.add(m.g); return m; }
 
 // Teil 5: 16x16 Status-Symbole
 const ICON = {
@@ -638,6 +760,67 @@ const EGO_SRCS = {
   tnt: assetUrl('ego_tnt.png'),
 };
 const egoHandEl = $('egoHand'), egoCarryEl = $('egoCarry');
+// ===== Ego-Ansicht in 3D: eigener Arm, Keule, Gift, TNT, Essen, getragene Person =====
+const handScene = new THREE.Scene();
+const handCam = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.01, 10);
+handScene.add(new THREE.HemisphereLight(0xb8c0ff, 0x3a2a44, 0.85));
+const handSun = new THREE.DirectionalLight(0xffe0b0, 0.7); handSun.position.set(0.5, 1, 0.6); handScene.add(handSun);
+const handWarm = new THREE.PointLight(0xffa050, 0.0, 3, 2); handWarm.position.set(0.3, 0.2, 0.2); handScene.add(handWarm);
+const EGO = { root: new THREE.Group(), arm: new THREE.Group(), items: {}, sleeveMat: new THREE.MeshLambertMaterial({ color: 0x2a1a3a }), cuffMat: new THREE.MeshLambertMaterial({ color: 0x9a1a2a }), body: null, bodyLook: '' };
+handScene.add(EGO.root); EGO.root.add(EGO.arm);
+function initEgo() {
+  if (EGO.ok) return; EGO.ok = true; initModelTex();
+  const skin = new THREE.MeshLambertMaterial({ color: 0xe8c8a8 });
+  // Arm kommt von unten rechts ins Bild
+  EGO.arm.position.set(0.25, -0.3, -0.62);
+  const fore = new THREE.Group(); fore.rotation.set(-0.95, 0.25, 0.1); EGO.arm.add(fore);
+  pc(boxG(0.11, 0.42, 0.12), EGO.sleeveMat, 0, -0.18, 0, fore); pc(boxG(0.125, 0.06, 0.135), EGO.cuffMat, 0, 0.02, 0, fore);
+  const hand = new THREE.Group(); hand.position.set(0, 0.1, 0); fore.add(hand); EGO.hand = hand;
+  pc(boxG(0.1, 0.1, 0.11), skin, 0, 0.02, 0, hand); pc(boxG(0.035, 0.06, 0.05), skin, -0.06, 0.03, 0.02, hand);
+  // Keule
+  const k = new THREE.Group(); k.position.set(0, 0.02, 0); k.rotation.set(0.5, 0, -0.25); k.scale.setScalar(0.8); hand.add(k);
+  const WD = mt(MT.wood), IR = mm(0x3a3a40), ST = mm(0x9aa0aa);
+  const club = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.026, 0.5, 10), WD); club.position.y = 0.2; k.add(club);
+  pc(cylG(0.03, 0.03, 0.05, 8), mm(0x3a2412), 0, -0.07, 0, k);
+  for (const y of [0.32, 0.4]) pc(cylG(0.058, 0.058, 0.025, 10), IR, 0, y, 0, k);
+  const UP = new THREE.Vector3(0, 1, 0);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; const sp = pc(new THREE.ConeGeometry(0.014, 0.04, 4), ST, Math.cos(a) * 0.06, 0.36, Math.sin(a) * 0.06, k); sp.quaternion.setFromUnitVectors(UP, new THREE.Vector3(Math.cos(a), 0, Math.sin(a))); }
+  EGO.items.keule = k;
+  // Giftflasche, TNT
+  const gf = makeModel('giftflasche'); gf.scale.setScalar(0.38); gf.position.set(0, 0.05, 0); hand.add(gf); EGO.items.gift = gf;
+  const tn = makeModel('tnt'); tn.scale.setScalar(0.16); tn.position.set(-0.065, 0.06, -0.06); hand.add(tn); EGO.items.tnt = tn;
+  // Essen (beide Haende, Teller vor dir)
+  const pl = new THREE.Group(); pl.position.set(0, -0.36, -0.78); pl.rotation.x = 0.3; EGO.root.add(pl);
+  const ft = makeModel('festtafel'); ft.scale.setScalar(0.42); pl.add(ft);
+  const gb = new THREE.Group(); pl.add(gb); const gm = new THREE.MeshBasicMaterial({ color: 0x6aff5a, transparent: true, opacity: 0.8 });
+  for (let i = 0; i < 7; i++) pc(new THREE.SphereGeometry(0.012 + Math.random() * 0.01, 8, 6), gm, rnd(-0.12, 0.12), rnd(0.07, 0.16), rnd(-0.1, 0.1), gb);
+  EGO.items.essen = pl; EGO.gb = gb;
+  for (const s of [-1, 1]) { const h = pc(boxG(0.06, 0.05, 0.09), skin, s * 0.14, -0.37, -0.68, EGO.root); h.userData.plateHand = 1; (EGO.plateHands = EGO.plateHands || []).push(h); }
+}
+function egoSetBody(n) {
+  if (EGO.body) { EGO.root.remove(EGO.body.g); EGO.body = null; }
+  if (!n) return;
+  const m = makeChar3D(n.look); charPose(m, { down: true, stripped: n.stripped, poisoned: !!n.poisoned });
+  m.g.position.set(-0.5, -0.36, -0.8); m.g.rotation.set(0.25, -1.3, -0.3); m.g.scale.setScalar(0.42); EGO.root.add(m.g); EGO.body = m;
+}
+function egoUpdate(p, sw, show, plateGift) {
+  initEgo();
+  EGO.root.visible = show; if (!show) return;
+  const carryBody = p.carry && p.carry.kind !== 'plate', carryPlate = p.carry && p.carry.kind === 'plate';
+  let key = 'keule';
+  if (sw > 0) key = 'keule'; else if (carryPlate) key = 'essen'; else if (p.tnt > 0 && !p.carry) key = 'tnt'; else if (p.poison && !p.carry) key = 'gift';
+  for (const k in EGO.items) EGO.items[k].visible = k === key;
+  EGO.gb.visible = key === 'essen' && plateGift;
+  for (const h of EGO.plateHands) h.visible = key === 'essen';
+  EGO.arm.visible = key !== 'essen' && !carryBody;
+  const L = LOOKS[p.disguise] || LOOKS.graf; EGO.sleeveMat.color.setHex(L.shirt); EGO.cuffMat.color.setHex(p.disguise === 'graf' ? 0x9a1a2a : p.disguise === 'guard' ? 0x2a4a9a : 0xe8e0cc);
+  const bxo = Math.sin(p.bob * 0.5) * 0.012, byo = -Math.abs(Math.cos(p.bob * 0.5)) * 0.014;
+  EGO.root.position.set(bxo, byo, 0);
+  EGO.arm.rotation.set(-sw * 1.3, sw * 0.5, sw * 0.6); EGO.arm.position.set(0.25 - sw * 0.12, -0.3 + sw * 0.08, -0.62);
+  if (EGO.gb.visible) EGO.gb.children.forEach((b, i) => { b.position.y = 0.07 + ((performance.now() / 1000 * 0.15 + i * 0.13) % 0.12); });
+  handWarm.intensity = key === 'gift' ? 0.6 : 0; handWarm.color.setHex(0x60ff70);
+}
+
 let curEgoKey = '';
 let swing = 0;
 
@@ -655,7 +838,7 @@ function reset() {
   if (npcs) for (const n of npcs) { scene.remove(n.m.g); scene.remove(n.icon); }
   if (plate) scene.remove(plate.mesh);
   doorOpen = false; buildMap(); buildWorld();
-  player = { x: 10.5, z: 10.5, y: 1.62, yaw: Math.PI, pitch: 0, sneak: false, carry: null, poison: false, tnt: 0, disguise: 'graf', action: 0, actionT: null, crime: 0, hidden: false, bob: 0 };
+  player = { x: 10.5, z: 10.5, y: 1.62, yaw: Math.PI, pitch: 0, sneak: false, carry: null, poison: false, tnt: 0, disguise: 'graf', gold: 4, action: 0, actionT: null, crime: 0, hidden: false, bob: 0 };
   npcs = [
     newNPC('king', 33, 5, { sit: true, post: [33.5, 5.6, 0], speed: 0 }),
     newNPC('royal', 31, 10, { wp: [[30, 6], [30, 12], [37, 12], [37, 6]], speed: 1.3 }),
@@ -675,7 +858,7 @@ function reset() {
     newNPC('guard', 35, 18, { post: [35.5, 18.5, Math.PI], turn: [Math.PI, Math.PI * 0.6, Math.PI * 1.4] }),
     newNPC('guard', 13, 32, { post: [13.5, 32.5, 0], turn: [0, Math.PI * 0.5, Math.PI * 1.5] }),
   ];
-  const sl = npcs.find(n => n.state === 'sleep'); sl.x = 44.5; sl.z = 14.5;
+  const sl = npcs.find(n => n.state === 'sleep'); sl.x = 44.5; sl.z = 14.0; sl.dir = sl.tdir = 0;
   // Feast plate sprite (item_festtafel.png!)
   const plateSprite = makeModel('festtafel'); scene.add(plateSprite);
   plate = { at: 'kitchen', poison: false, mesh: plateSprite, timer: 0 };
@@ -690,14 +873,7 @@ function placePlate() {
   if (plate.at === 'king') plate.mesh.position.set(33.5, 1.0, 7.5);
   plate.mesh.visible = plate.at === 'kitchen' || plate.at === 'king';
 }
-function setHeldBody(n) {
-  if (n) {
-    egoCarryEl.src = assetUrl(`figur_${CHAR_FILE[n.look]}_ko.png`);
-    egoCarryEl.style.display = 'block';
-  } else {
-    egoCarryEl.style.display = 'none';
-  }
-}
+function setHeldBody(n) { initEgo(); egoSetBody(n); }
 
 // ================= HUD =================
 let msgT = 0, tipI = 0, tipT = 0;
@@ -713,7 +889,7 @@ function markWanted(look, by) {
 }
 function updInv() {
   const p = player, c = p.carry;
-  $('invtxt').innerHTML = [`Aussehen: <b>${DIS[p.disguise]}</b>`, `Gift: <b>${p.poison ? '1 Flasche' : '–'}</b> · TNT: <b>${p.tnt}</b>`, `In der Hand: <b>${c ? (c.kind === 'plate' ? (plate.poison ? 'Essen (vergiftet!)' : 'Essen') : NAME[c.kind] + ' (k.o.)') : '–'}</b>`, `Gesucht als: <b style="color:${Object.keys(wanted).length ? '#ff6a5a' : 'inherit'}">${Object.keys(wanted).map(w => DIS[w].replace(' (du selbst)', '')).join(', ') || 'niemand'}</b>`].map(x => `<div>${x}</div>`).join('');
+  $('invtxt').innerHTML = [`Aussehen: <b>${DIS[p.disguise]}</b>`, `Gift: <b>${p.poison ? '1 Flasche' : '–'}</b> · TNT: <b>${p.tnt}</b> · Gold: <b>${p.gold}</b>`, `Komplizen: <b>${npcs ? npcs.filter(n => n.ally).length : 0}</b>`, `In der Hand: <b>${c ? (c.kind === 'plate' ? (plate.poison ? 'Essen (vergiftet!)' : 'Essen') : NAME[c.kind] + ' (k.o.)') : '–'}</b>`, `Gesucht als: <b style="color:${Object.keys(wanted).length ? '#ff6a5a' : 'inherit'}">${Object.keys(wanted).map(w => DIS[w].replace(' (du selbst)', '')).join(', ') || 'niemand'}</b>`].map(x => `<div>${x}</div>`).join('');
   if (lairPoisonSprite) lairPoisonSprite.visible = !p.poison && !plate.poison;
   if (lairTntSprite) lairTntSprite.visible = p.tnt + SPOTS.filter(s => s.done).length < 3;
 }
@@ -754,7 +930,7 @@ addEventListener('keydown', e => {
   const k = e.key.toLowerCase(); keys[k] = true;
   if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
   if (!running || over || finale || paused) return;
-  if (k === 'e') act(); if (k === 'f') takedown(); if (k === 'g') carryToggle();
+  if (k === 'e') act(); if (k === 'r') { const n = frontNPC(); if (n && ['guard', 'royal', 'cook', 'maid'].includes(n.kind)) recruit(n); } if (k === 'f') takedown(); if (k === 'g') carryToggle();
   if (k === 'm') $('map').style.display = $('map').style.display === 'none' ? '' : 'none';
 });
 addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
@@ -788,7 +964,8 @@ function startAction(t, label, done, crime = true) { player.action = t; player.a
 function interactions() {
   const p = player, L = [];
   if (lookingAt(15.1, 9, 2.3, 2.6, 0.5)) L.push({ label: doorOpen ? 'Fackel zurückdrücken (Versteck schließen)' : 'An der Fackel ziehen…', f: toggleDoor });
-  if (lookingAt(13.5, 9.5)) L.push({ label: doorOpen ? 'Geheimgang schließen' : 'Geheimgang öffnen', f: toggleDoor });
+  if (lookingAt(8.7, 11.5, 0.9, 2.6, 0.5)) L.push({ label: 'Auf den Schurkenthron setzen', f: sitThrone });
+  if (lookingAt(13.9, 10.5, 1.25, 2.4, 0.45)) L.push({ label: doorOpen ? 'Hebel umlegen (Geheimtür schließen)' : 'Hebel umlegen (Geheimtür öffnen)', f: toggleDoor });
   if (lookingAt(16.5, 14.5)) L.push({ label: 'Im Buch blättern', f: () => say('„Rezepte für Rabenpastete“ – nicht das richtige Buch…', 3) });
   if (lookingAt(10.5, 17.5, 1.2, 2.6, 0.5)) L.push({ label: cellClosed ? 'Kerkertür aufschließen' : 'Kerkertür zuschließen', f: toggleCell });
   if (p.carry && p.carry.kind !== 'plate' && !p.carry.stripped && ['cook', 'guard', 'maid'].includes(p.carry.look)) { const v = p.carry; L.push({ label: `Kleidung von ${NAME[v.kind]} anziehen`, f: () => startAction(1.0, 'Ziehe die Kleidung an…', () => disguise(v)) }); }
@@ -814,7 +991,32 @@ const TALK = {
   princess: ['„Hallo Onkel Graf! Schöne Blumen, oder?“', '„Ich pflücke Blumen für Papa.“'],
   maid: ['„Guten Abend, Herr Graf.“', '„So viel Arbeit heute…“'],
 };
+function recruit(n) {
+  const p = player;
+  if (n.ally) { if (p.gold <= 0) { say('Du hast kein Gold mehr.', 1.5); return; } p.gold--; n.loyal = Math.min(0.98, n.loyal + 0.2); n.betrayT = rnd(50, 90); say(`${NAME[n.kind]}: „Danke, Herr Graf! Ich halte dicht.“`, 2.5); beep(900, 0.08, 'triangle'); updInv(); return; }
+  if (p.gold <= 0) { say('Du hast kein Gold mehr zum Bestechen.', 1.5); return; }
+  p.gold--; updInv(); n.tdir = Math.atan2(p.x - n.x, p.z - n.z); n.wait = 2;
+  let ch = n.guard ? 0.5 : 0.7; if (wanted[p.disguise]) ch = 0.15; if (n.kind === 'royal') ch = 0.25;
+  if (Math.random() < ch) {
+    n.ally = true; n.loyal = rnd(0.45, 0.9); n.betrayT = rnd(40, 80);
+    say(`${NAME[n.kind]}: „${n.guard ? 'Für Gold schau ich gern weg, Herr Graf.' : 'Für Gold mache ich alles!'}“ – ${NAME[n.kind]} ist jetzt dein Komplize.`, 3.2); beep(700, 0.1, 'triangle'); beep(1000, 0.12, 'triangle');
+  } else {
+    say(`${NAME[n.kind]}: „Bestechung?! Das melde ich!“`, 2.5); markWanted(p.disguise, NAME[n.kind]);
+    if (n.guard) alarm(n, 'Bestechung?! Festnehmen!'); else scream(n, 'Wachen! Der will mich bestechen!');
+  }
+}
+function betray(n) {
+  n.ally = false; n.snitch = true; n.state = 'snitch'; n.rep = 0;
+  say(`${NAME[n.kind]}: „Ich hab genug! Ich verrate den Grafen!“ – Halt ${n.kind === 'maid' ? 'sie' : 'ihn'} auf, bevor eine Wache es hört!`, 3.5); beep(500, 0.2, 'sawtooth', 0.05, -200);
+}
+function snitchNow(n, g) {
+  n.snitch = false; n.state = 'flee'; n.timer = 3; markWanted('graf', NAME[n.kind]); alarmGlobal = 45; S.alarms++;
+  say(`${NAME[n.kind]}: „Wache! Graf Rabenschwarz ist der Schurke!“`, 3); beep(880, 0.15); beep(660, 0.2);
+  if (g) { g.state = 'search'; g.path = astar(g.x, g.z, player.x, player.z) || []; g.timer = 8; g.sus = 0.6; }
+}
 function talk(n) { const a = TALK[n.kind]; say(`${NAME[n.kind]}: ${a[Math.random() * a.length | 0]}`, 3); n.tdir = Math.atan2(player.x - n.x, player.z - n.z); n.wait = 2; beep(300 + Math.random() * 200, 0.06, 'triangle', 0.04); }
+function sitThrone() { const p = player; p.x = 9.35; p.z = 11.5; p.yaw = -Math.PI / 2; p.pitch = 0; beep(110, 0.6, 'sawtooth', 0.05, -40); beep(82, 0.8, 'square', 0.04);
+  say(['Muahahaha! Bald gehört die ganze Burg mir!', 'Ahh… mein Thron. Hier schmiede ich meine finsteren Pläne.', 'Zittert, Bewohner von Rabenstein! Muahaha!'][Math.random() * 3 | 0], 3); }
 function toggleDoor() { doorOpen = !doorOpen; player.crime = 0.6; beep(doorOpen ? 220 : 160, 0.5, 'sawtooth', 0.05, doorOpen ? -90 : 60); say(doorOpen ? 'Klack! Die Bücherwand gleitet knirschend zur Seite…' : 'Die Bücherwand schließt sich.'); }
 function toggleCell() {
   if (Math.floor(player.x) === 10 && Math.floor(player.z) === 17) { say('Geh erst aus der Tür heraus.', 1.5); return; }
@@ -844,11 +1046,13 @@ function takedown() {
   say(`${NAME[n.kind]} ist k.o.!`, 2);
   if (n.kind === 'king' && !goals[0].done) { goals[0].done = true; goals[0].t = 'König ausgeschaltet'; updGoals(); }
 }
-function knock(n) { n.ko = true; n.state = 'ko'; n.sus = 0; n.path = []; n.sit = false; n.attacker = player.disguise; n.koT = 70; n.found = false; }
+function knock(n) { if (n.ally) say(`Dein Komplize ${NAME[n.kind]} ist jetzt sauer auf dich!`, 2); n.ally = false; n.snitch = false; n.ko = true; n.state = 'ko'; n.sus = 0; n.path = []; n.sit = false; n.attacker = player.disguise; n.koT = 70; n.found = false; }
 function wake(n) {
   n.ko = false; n.found = true; n.sus = 0;
   if (n.carried) { n.carried = false; n.x = player.x; n.z = player.z; player.carry = null; setHeldBody(null); updInv(); say(`${NAME[n.kind]} wacht in deinen Armen auf und zappelt sich los!`, 2.5); }
   if (inRect(n, CELL) && cellClosed) { n.state = 'jail'; n.shout = 3; say(`${NAME[n.kind]}: „Hilfe! Lasst mich hier raus!“`, 3); return; }
+  // im Versteck aufgewacht, aber die Geheimtuer ist zu: draussen hoert ihn niemand
+  if (inRect(n, LAIR) && !inRect(n, CELL) && !doorOpen) { n.state = 'jail'; n.shout = 3; say(`${NAME[n.kind]} ist im Versteck aufgewacht – aber die Geheimtür ist zu. Niemand hört ihn. Sperr ihn schnell in den Kerker!`, 4); return; }
   const inLair = inRect(n, LAIR);
   markWanted(inLair ? 'graf' : n.attacker, NAME[n.kind]);
   alarmGlobal = 45; S.alarms++;
@@ -900,9 +1104,9 @@ function alarm(n, txt) {
   if (n.state !== 'chase') { S.alarms++; say(`${NAME[n.kind]}: „${txt}“`, 2.5); beep(880, 0.15); beep(660, 0.2); }
   markWanted(player.disguise, NAME[n.kind]);
   n.state = 'chase'; n.sus = 1; n.lost = 0; n.lastX = player.x; n.lastZ = player.z; alarmGlobal = 45;
-  for (const o of npcs) if (o !== n && o.guard && !o.ko && o.state !== 'chase' && o.state !== 'sleep' && dist(o, n) < 15) { o.state = 'search'; o.path = astar(o.x, o.z, player.x, player.z) || []; o.timer = 6; }
+  for (const o of npcs) if (o !== n && o.guard && !o.ally && !o.ko && o.state !== 'chase' && o.state !== 'sleep' && dist(o, n) < 15) { o.state = 'search'; o.path = astar(o.x, o.z, player.x, player.z) || []; o.timer = 6; }
 }
-function callGuard(x, z) { let best = null, bd = 1e9; for (const o of npcs) if (o.guard && !o.ko && o.state !== 'sleep' && o.state !== 'chase') { const d = Math.hypot(o.x - x, o.z - z); if (d < bd) { bd = d; best = o; } } if (best) { best.state = 'search'; best.path = astar(best.x, best.z, x, z) || []; best.timer = 6; } }
+function callGuard(x, z) { let best = null, bd = 1e9; for (const o of npcs) if (o.guard && !o.ally && !o.ko && o.state !== 'sleep' && o.state !== 'chase') { const d = Math.hypot(o.x - x, o.z - z); if (d < bd) { bd = d; best = o; } } if (best) { best.state = 'search'; best.path = astar(best.x, best.z, x, z) || []; best.timer = 6; } }
 function scream(n, why) {
   if (n.state === 'flee') return;
   n.state = 'flee'; n.timer = 5; say(`${NAME[n.kind]}: „${why || 'Hiilfe! Wachen!'}“`, 2.5); beep(1200, 0.12, 'triangle'); beep(1000, 0.18, 'triangle');
@@ -938,12 +1142,21 @@ function patrol(n, dt) {
 function updateNPC(n, dt) {
   if (n.carried || n.ko || n.state === 'sleep') return;
   if (n.state === 'jail') {
-    if (!cellClosed) { n.state = 'flee'; n.timer = 8; markWanted('graf', NAME[n.kind]); say(`${NAME[n.kind]}: „Ich bin frei! Graf Rabenschwarz ist der Schurke!“`, 3); alarmGlobal = 45; callGuard(n.x, n.z); n.path = astar(n.x, n.z, 20, 13) || []; return; }
+    if (inRect(n, CELL) ? !cellClosed : doorOpen) { n.state = 'flee'; n.timer = 8; markWanted('graf', NAME[n.kind]); say(`${NAME[n.kind]}: „Ich bin frei! Graf Rabenschwarz ist der Schurke!“`, 3); alarmGlobal = 45; callGuard(n.x, n.z); n.path = astar(n.x, n.z, 20, 13) || []; return; }
     n.shout -= dt; n.tdir += dt * 0.4; if (n.shout <= 0) { n.shout = 14; if (dist(n, player) < 14) say(`${NAME[n.kind]}: „${n.kind === 'princess' ? 'Lass mich raus, du böser Graf!' : 'Hilfe! Ich bin eingesperrt!'}“`, 2.5); }
     turnTo(n, dt); return;
   }
-  const p = player, seeP = !p.hidden && sees(n, p.x, p.z, p.sneak ? 0.65 : 1), bad = seeP ? badness() : 0;
-  for (const b of npcs) if (b.ko && !b.carried && !b.found && b !== n && !inRect(b, LAIR) && sees(n, b.x, b.z, 0.8)) {
+  const p = player, seeP = !p.hidden && sees(n, p.x, p.z, p.sneak ? 0.65 : 1); let bad = seeP ? badness() : 0;
+  if (n.ally) { bad = 0; n.betrayT -= dt * (wanted.graf ? 1.6 : 1); if (n.betrayT <= 0) { if (Math.random() > n.loyal) { betray(n); return; } n.loyal -= 0.08; n.betrayT = rnd(35, 70); } }
+  if (n.state === 'snitch') {
+    if (n.guard) { snitchNow(n, null); n.state = 'chase'; n.lastX = p.x; n.lastZ = p.z; n.lost = 0; return; }
+    let g = null, gd = 1e9; for (const o of npcs) if (o.guard && !o.ko && !o.ally && o.state !== 'sleep') { const d = dist(o, n); if (d < gd) { gd = d; g = o; } }
+    if (!g) { n.state = 'patrol'; n.snitch = false; return; }
+    if (gd < 1.8) { snitchNow(n, g); return; }
+    n.rep = (n.rep || 0) - dt; if (n.rep <= 0) { n.path = astar(n.x, n.z, g.x, g.z) || []; n.rep = 0.8; }
+    follow(n, 2.8, dt); turnTo(n, dt); return;
+  }
+  for (const b of npcs) if (!n.ally && b.ko && !b.carried && !b.found && b !== n && !inRect(b, LAIR) && sees(n, b.x, b.z, 0.8)) {
     b.found = true;
     if (n.guard) { say(`${NAME[n.kind]}: „${b.kind === 'king' ? 'Der König! Er ist umgekippt!' : 'Da liegt jemand! ALARM!'}“`, 2.5); alarmGlobal = 45; S.alarms++; n.state = 'search'; n.path = astar(n.x, n.z, b.x, b.z) || []; n.timer = 8; beep(880, 0.2); }
     else scream(n, 'Hilfe! Da liegt jemand!');
@@ -993,7 +1206,8 @@ const clock = new THREE.Clock();
 let animFramePrev = -1;
 function frame() { requestAnimationFrame(frame); const raw = clock.getDelta(), dt = Math.min(raw, 0.05);
   // langsamer Computer? Dann automatisch etwas groeber rendern, damit es fluessig bleibt
-  if (running && !paused) { perfT += raw; perfN++; if (perfT > 2.5) { if (perfN / perfT < 30 && PIX_MIN < 3) { PIX_MIN++; resize(); } perfT = 0; perfN = 0; } } if (running && !over && !paused) update(dt); draw(dt); renderer.clear(); renderer.render(scene, camera); }
+  if (running && !paused) { perfT += raw; perfN++; if (perfT > 2.5) { if (perfN / perfT < 30 && PIX_MIN < 3) { PIX_MIN++; resize(); } perfT = 0; perfN = 0; } } if (running && !over && !paused) update(dt); draw(dt); renderer.clear(); renderer.render(scene, camera);
+  if (EGO.ok && EGO.root.visible) { if (handCam.aspect !== camera.aspect) { handCam.aspect = camera.aspect; handCam.updateProjectionMatrix(); } renderer.clearDepth(); renderer.render(handScene, handCam); } }
 function update(dt) {
   const p = player; S.t += dt;
   if (finale) { updateFinale(dt); return; }
@@ -1031,7 +1245,7 @@ function update(dt) {
   let pr = '';
   if (p.action > 0 && p.actionT) pr = p.actionT.label;
   else if (L.length && !L[0].npc) pr = `<b>[E]</b> ${L[0].label}`;
-  else { const n = frontNPC(); if (n) pr = `<b>[F]</b> k.o. schlagen · <b>[E]</b> reden`; else if (p.carry && p.carry.kind !== 'plate') pr = '<b>[G]</b> ablegen'; else { for (const q of npcs) if (q.ko && !q.carried && lookingAt(q.x, q.z, 0.2, 2.2, 0.7)) { pr = `<b>[G]</b> ${NAME[q.kind]} tragen` + (q.poisoned ? '' : ` · wacht in ${Math.ceil(q.koT)} s auf · <b>[F]</b> nochmal`) + (L.length && !L[0].npc ? '' : (!q.stripped && ['cook', 'guard', 'maid'].includes(q.look) ? ' · <b>[E]</b> verkleiden' : '')); break; } } }
+  else { const n = frontNPC(); if (n) pr = `<b>[F]</b> k.o. schlagen · <b>[E]</b> reden` + (['guard', 'royal', 'cook', 'maid'].includes(n.kind) ? (n.ally ? ` · <b>[R]</b> Gold geben (Komplize, treu: ${Math.round(n.loyal * 100)}%)` : ` · <b>[R]</b> anwerben (1 Gold)`) : '') + (n.snitch ? ' · <b style="color:#ff6050">will dich verpfeifen!</b>' : ''); else if (p.carry && p.carry.kind !== 'plate') pr = '<b>[G]</b> ablegen'; else { for (const q of npcs) if (q.ko && !q.carried && lookingAt(q.x, q.z, 0.2, 2.2, 0.7)) { pr = `<b>[G]</b> ${NAME[q.kind]} tragen` + (q.poisoned ? '' : ` · wacht in ${Math.ceil(q.koT)} s auf · <b>[F]</b> nochmal`) + (L.length && !L[0].npc ? '' : (!q.stripped && ['cook', 'guard', 'maid'].includes(q.look) ? ' · <b>[E]</b> verkleiden' : '')); break; } } }
   if (!pr && L.length) pr = `<b>[E]</b> ${L[0].label}`;
   $('prompt').innerHTML = pr;
   let mx2 = 0, chase = false; for (const n of npcs) if (n.guard && !n.ko) { mx2 = Math.max(mx2, n.sus); if (n.state === 'chase') chase = true; }
@@ -1059,6 +1273,7 @@ function draw(dt) {
       torchSprites[i].mat.map = TORCH_FRAMES[(af + i) % 4];
     }
   }
+  if (lairLever) lairLever.rotation.x += ((doorOpen ? 0.9 : -0.9) - lairLever.rotation.x) * Math.min(1, dt * 8);
   if (secretTorch) { const pv = secretTorch.userData.pivot; pv.rotation.x += ((doorOpen ? 1.15 : 0.28) - pv.rotation.x) * Math.min(1, dt * 6); }
     for (let i = 0; i < flames.length; i++) { const f = flames[i]; f.scale.set(1 + Math.sin(t * 17 + i) * 0.12, 1 + Math.sin(t * 11 + i * 2.3) * 0.22, 1 + Math.cos(t * 13 + i) * 0.12); }
 
@@ -1066,43 +1281,19 @@ function draw(dt) {
     const g = n.m.g;
     g.visible = !n.carried;
     const isDown = n.ko || n.state === 'sleep';
-    n.m.standMesh.visible = !isDown;
-    n.m.koMesh.visible = isDown;
-
-    if (isDown) {
-      g.position.set(n.x, n.state === 'sleep' ? 0.92 : 0.0, n.z);
-    } else {
-      g.position.set(n.x, n.sit ? 0.22 : 0.0, n.z);
-      // Compute 4-direction sprite row relative to camera viewpoint
-      const camAng = Math.atan2(camera.position.x - n.x, camera.position.z - n.z);
-      const rel = ((camAng - n.dir + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-      let row = 0; // front
-      if (Math.abs(rel) <= Math.PI * 0.25) row = 0;
-      else if (Math.abs(rel) >= Math.PI * 0.75) row = 1; // back
-      else if (rel > 0) row = 2; // left
-      else row = 3; // right
-      const mv = n.lw !== n.walk;
-      n.lw = n.walk;
-      const col = mv ? (Math.floor(n.walk * 1.4) % 4) : 0;
-      n.m.sheetTex.offset.set(col * 0.25, 1 - (row + 1) * 0.25);
-    }
-    // Y-axis billboard facing camera
-    g.rotation.set(0, Math.atan2(camera.position.x - n.x, camera.position.z - n.z), 0);
-
-    if (n.poisoned) {
-      n.m.standMat.color.setHex(0x88f078);
-      n.m.koMat.color.setHex(0x88f078);
-    } else {
-      n.m.standMat.color.setHex(0xffffff);
-      n.m.koMat.color.setHex(0xffffff);
-    }
+    if (isDown) g.position.set(n.x, n.state === 'sleep' ? 0.5 : 0.0, n.z);
+    else g.position.set(n.x, 0, n.z);
+    const mv = n.lw !== n.walk; n.lw = n.walk;
+    if (mv) n.ph = (n.ph || 0) + dt * 9;
+    charPose(n.m, { down: isDown, sit: !!n.sit && !isDown, walk: n.ph || 0, moving: mv, stripped: n.stripped, poisoned: !!n.poisoned });
+    g.rotation.set(0, n.dir, 0);
 
     const ic = n.icon; ic.position.set(n.x, 2.45, n.z); ic.visible = true;
     if (n.carried) ic.visible = false;
     else if (n.ko) { ic.material.map = ICON.z; ic.position.set(n.x + Math.sin(t * 3) * 0.22, 1.05, n.z + Math.cos(t * 3) * 0.22); }
     else if (n.state === 'sleep') { ic.material.map = ICON.Z; ic.position.y = 1.9 + Math.sin(t * 2) * 0.15; }
     else if (n.state === 'chase') ic.material.map = ICON['!'];
-    else if (n.state === 'flee') ic.material.map = ICON.h;
+    else if (n.state === 'flee' || n.state === 'snitch') ic.material.map = ICON.h;
     else if (n.sus > 0.05 || n.state === 'search' || n.state === 'door') { ic.material.map = n.sus > 0.5 ? ICON.w : ICON['?']; }
     else ic.visible = false;
   }
@@ -1119,25 +1310,9 @@ function draw(dt) {
   if (swing > 0) swing = Math.max(0, swing - dt * 3.5);
   const sw = Math.sin(swing * Math.PI);
   if (running && !over && !finale) {
-    let wantKey = 'keule';
-    if (swing > 0) wantKey = 'keule';
-    else if (p.carry && p.carry.kind === 'plate') wantKey = plate.poison ? 'essenGift' : 'essen';
-    else if (p.tnt > 0 && !p.carry) wantKey = 'tnt';
-    else if (p.poison && !p.carry) wantKey = 'gift';
-    if (wantKey !== curEgoKey) {
-      curEgoKey = wantKey;
-      egoHandEl.src = EGO_SRCS[wantKey];
-    }
-    egoHandEl.style.display = (p.carry && p.carry.kind !== 'plate') ? 'none' : 'block';
-    const bx = Math.sin(p.bob * 0.5) * 10;
-    const by = Math.abs(Math.cos(p.bob * 0.5)) * 12;
-    const rot = -sw * 46;
-    const tx = bx - sw * 52;
-    const ty = by - sw * 28;
-    egoHandEl.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;
-    egoCarryEl.style.transform = `translate(${(-bx * 0.6).toFixed(1)}px, ${(by * 0.7).toFixed(1)}px)`;
+    egoUpdate(p, sw, true, plate && plate.poison);
   } else {
-    egoHandEl.style.display = 'none';
+    if (EGO.ok) EGO.root.visible = false;
   }
   drawMini();
 }
